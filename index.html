@@ -400,31 +400,31 @@
     // Permanent Program Definition (5 warm-ups + strictly 6 main exercises per day)
     const PROGRAM = {
       A: {
-        title: 'Day A (下身彈跳)',
+        title: 'Day A (下身彈跳・右膝保護版)',
         warmups: [
           'Hip 90/90 & Thoracic Mobility (髖關節及胸椎活動度)',
           "World's Greatest Stretch (世界最偉大伸展)",
-          'Mini-Band Lateral Walk (彈力帶側走)',
-          'Pogo Jumps (快速腳踝彈性跳)',
-          'Sub-max Approach Jump (低強度助跑跳啟動)'
+          'Mini-Band Lateral Walk (彈力帶側走・穩定膝外翻)',
+          'Low-Impact Ankle Stiffness / Sub-max Pogo (低衝擊腳踝剛性)',
+          'Isometric Knee Extension Hold (無痛股四頭肌等長鎮痛)'
         ],
         exercises: [
-          { id: 'hang_clean', name: 'Barbell Hang Clean / Power Clean', sets: 4, minReps: 3, maxReps: 4, inc: 2.5, unit: 'kg', tag: '必備・爆發力', defaultW: 60 },
-          { id: 'back_squat', name: 'Barbell Back Squat', sets: 4, minReps: 4, maxReps: 5, inc: 2.5, unit: 'kg', tag: '必備・最大肌力', defaultW: 90 },
-          { id: 'depth_jump', name: 'Depth Jump', sets: 3, minReps: 4, maxReps: 5, inc: 0, unit: 'cm', tag: '反應力量', defaultW: 40 },
-          { id: 'rdl', name: 'Barbell Romanian Deadlift (RDL)', sets: 3, minReps: 6, maxReps: 8, inc: 2.5, unit: 'kg', tag: '後側鏈肌力', defaultW: 80 },
-          { id: 'copenhagen', name: 'Copenhagen Plank', sets: 3, minReps: 20, maxReps: 30, inc: 0, unit: 's', tag: '排球防傷輔助', isTime: true, defaultW: 0 },
-          { id: 'calf_raise', name: 'Bent-Knee Calf Raise (Seated/Soleus)', sets: 3, minReps: 10, maxReps: 12, inc: 2, unit: 'kg', tag: '比目魚肌緩衝', defaultW: 30 }
+          { id: 'hang_clean', name: 'Barbell Power Clean (中高接槓)', sets: 4, minReps: 3, maxReps: 3, inc: 2.5, unit: 'kg', tag: '爆發力・痛即停', defaultW: 70 },
+          { id: 'back_squat', name: 'Box Squat (無痛高度・控1秒停頓)', sets: 3, minReps: 4, maxReps: 5, inc: 2.5, unit: 'kg', tag: '暫代全蹲・護膝', defaultW: 65 },
+          { id: 'depth_jump', name: 'Box Step-down / 雙腳短停落地', sets: 3, minReps: 4, maxReps: 5, inc: 0, unit: 'cm', tag: '降級低衝擊', defaultW: 30 },
+          { id: 'rdl', name: 'Barbell RDL (微屈膝15-20°鎖死)', sets: 3, minReps: 6, maxReps: 6, inc: 2.5, unit: 'kg', tag: '後側鏈・穩定保留', defaultW: 80 },
+          { id: 'copenhagen', name: 'Short-lever Copenhagen / 側臥內收等長', sets: 3, minReps: 20, maxReps: 30, inc: 0, unit: 's', tag: '護右膝外側微調', isTime: true, defaultW: 0 },
+          { id: 'calf_raise', name: 'Bent-Knee Calf Raise (控制離心)', sets: 3, minReps: 8, maxReps: 10, inc: 2, unit: 'kg', tag: '比目魚肌吸震', defaultW: 40 }
         ]
       },
       B: {
-        title: 'Day B (上身爆發)',
+        title: 'Day B (上身爆發・跟腱剛性)',
         warmups: [
           'Band Pull-Aparts (彈力帶水平拉開)',
           'Shoulder Dislocates (肩關節繞環)',
           'Quadruped T-Spine Rotation (四足胸椎旋轉)',
           'Scapular Wall Slides (靠牆滑動啟動前鋸肌)',
-          'Plyo Push-Up / Light Med Ball Slam (輕量神經激活)'
+          'Low-Impact Pogo / Tendon Stiffness (低衝擊腳踝跟腱剛性)'
         ],
         exercises: [
           { id: 'mb_slam', name: 'Med Ball Overhead Slam / Rotational Throw', sets: 4, minReps: 5, maxReps: 6, inc: 1.5, unit: 'kg', tag: '揮臂爆發力', defaultW: 8 },
