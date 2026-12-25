@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VolleyPower">
+  <title>VolleyPower Log | 排球爆發力訓練紀錄</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            oled: '#000000',
+            limePulse: '#A3E635',
+            skyAccent: '#38BDF8',
+            amberWarn: '#FBBF24',
+            roseAlert: '#FB7185'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      background-color: #000000;
+      color: #F8FAFC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .glass {
+      background: rgba(20, 20, 24, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-nav {
+      background: rgba(10, 10, 12, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .pb-safe {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 12px));
+    }
+    .tap-active:active {
+      transform: scale(0.97);
+      transition: transform 0.08s ease;
+    }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-oled text-slate-100 min-h-screen antialiased selection:bg-limePulse selection:text-black">
+
+  <!-- Toast / Non-blocking Message Box -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full glass border border-white/15 text-xs sm:text-sm font-semibold shadow-2xl transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
+    <span id="toast-dot" class="w-2 h-2 rounded-full bg-limePulse flex-shrink-0"></span>
+    <span id="toast-msg" class="truncate">已儲存</span>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-black/85 backdrop-blur-xl border-b border-white/5 px-4 pt-3 pb-2.5">
+    <div class="max-w-[520px] mx-auto flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h1 class="text-lg font-extrabold tracking-tight flex items-center gap-1.5">
+          <span class="text-limePulse">VolleyPower</span>
+          <span class="text-[10px] font-bold text-slate-400 bg-white/5 px-1.5 py-0.5 rounded-full border border-white/10">LOG</span>
+        </h1>
+        <p id="header-date" class="text-[11px] text-slate-400 font-medium"></p>
+      </div>
+      <button type="button" data-action="goto-settings" id="header-sync-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-white/5 text-slate-300 border-white/10">
+        <span id="header-sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+        <span id="header-sync-text">未設定雲端</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container (max-width 520px centered) -->
+  <main class="px-3.5 pt-3 pb-safe max-w-[520px] mx-auto">
+
+    <!-- ==================== TAB 1: WORKOUT ==================== -->
+    <section id="tab-workout" class="space-y-3.5">
+      <!-- Segmented Day Switcher -->
+      <div class="glass p-1 rounded-2xl grid grid-cols-2 gap-1">
+        <button type="button" data-action="switch-day" data-day="A" id="btn-day-A" class="py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active">
+          Day A (下身彈跳)
+        </button>
+        <button type="button" data-action="switch-day" data-day="B" id="btn-day-B" class="py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active">
+          Day B (上身爆發)
+        </button>
+      </div>
+
+      <!-- Collapsible Warm-up (5 items, not counted toward main 6) -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <button type="button" data-action="toggle-warmup" class="w-full px-4 py-3 flex items-center justify-between tap-active">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center text-sm">🔥</span>
+            <div class="text-left">
+              <div class="text-sm font-bold">熱身啟動 (不計入 6 個主動作)</div>
+              <div id="warmup-status" class="text-[11px] text-slate-400">已完成 0 / 5 項</div>
+            </div>
+          </div>
+          <svg id="warmup-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <div id="warmup-list" class="hidden px-4 pb-3.5 pt-1 space-y-2 border-t border-white/5"></div>
+      </div>
+
+      <!-- Main 6 Exercises Header -->
+      <div class="flex items-center justify-between px-1 pt-1">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">今日主課表 (6 個核心動作)</h2>
+        <span id="workout-progress-text" class="text-xs font-bold text-limePulse">0 / 6 完成</span>
+      </div>
+
+      <!-- Exercises Container -->
+      <div id="exercises-container" class="space-y-3"></div>
+
+      <!-- Finish Workout CTA -->
+      <div class="pt-2">
+        <button type="button" data-action="finish-workout" id="btn-finish" class="w-full py-4 rounded-2xl font-extrabold text-base text-black bg-limePulse hover:brightness-110 transition-all shadow-lg shadow-limePulse/20 tap-active flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+          </svg>
+          完成今日訓練
+        </button>
+        <p class="text-center text-[11px] text-slate-500 mt-2">
+          儲存後自動計算下次 Double Progression 建議重量與次數
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: JUMP & DIAGNOSTICS ==================== -->
+    <section id="tab-jump" class="hidden space-y-3.5">
+      <!-- 2x2 Latest Metrics -->
+      <div class="grid grid-cols-2 gap-2.5" id="jump-metrics-grid"></div>
+
+      <!-- Diagnostic Coaching Card -->
+      <div id="diagnostic-card" class="glass rounded-2xl p-4 space-y-3 border border-white/10"></div>
+
+      <!-- Visual Trend Bars -->
+      <div id="jump-chart-card" class="glass rounded-2xl p-4 space-y-3"></div>
+
+      <!-- Collapsible Add Jump Record Form -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <button type="button" data-action="toggle-jump-form" class="w-full px-4 py-3.5 flex items-center justify-between tap-active">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-limePulse/15 text-limePulse flex items-center justify-center text-sm font-bold">＋</span>
+            <span class="text-sm font-bold">新增 / 記錄摸高測試</span>
+          </div>
+          <svg id="jump-form-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <form id="jump-form" class="hidden px-4 pb-4 pt-2 border-t border-white/5 space-y-3">
+          <div>
+            <label class="text-[11px] text-slate-400 font-semibold block mb-1">測試日期 (DD-MM-YYYY)</label>
+            <input type="text" id="j-date" required placeholder="25-12-2026" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:border-limePulse">
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-400 font-semibold block mb-1">站立摸高 Reach (cm)</label>
+              <input type="number" step="0.5" id="j-reach" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-limePulse">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 font-semibold block mb-1">蹲跳摸高 SJ (cm)</label>
+              <input type="number" step="0.5" id="j-sj" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-limePulse">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 font-semibold block mb-1">反向跳 CMJ (cm)</label>
+              <input type="number" step="0.5" id="j-cmj" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-limePulse">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 font-semibold block mb-1">助跑摸高 Approach (cm)</label>
+              <input type="number" step="0.5" id="j-approach" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-limePulse">
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-limePulse text-black font-extrabold text-sm tap-active">
+            儲存摸高紀錄
+          </button>
+        </form>
+      </div>
+
+      <!-- Jump History List -->
+      <div class="pt-1">
+        <div class="flex items-center justify-between px-1 mb-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">摸高歷史紀錄</h3>
+          <button type="button" data-action="copy-latest-jump" class="text-[11px] font-bold text-limePulse tap-active">複製最新摸高</button>
+        </div>
+        <div id="jump-history-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HISTORY ==================== -->
+    <section id="tab-history" class="hidden space-y-3.5">
+      <!-- Quick WhatsApp Export -->
+      <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-bold">匯出最近一次訓練</div>
+          <div class="text-[11px] text-slate-400">一鍵複製文字，貼去 WhatsApp / Notes</div>
+        </div>
+        <button type="button" data-action="copy-latest-workout" class="px-3.5 py-2.5 rounded-xl bg-limePulse/15 hover:bg-limePulse/25 text-xs font-bold text-limePulse border border-limePulse/25 whitespace-nowrap tap-active">
+          複製文字
+        </button>
+      </div>
+
+      <!-- Past Workouts List -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-2">過往訓練紀錄</h3>
+        <div id="workout-history-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SETTINGS & CLOUD SYNC ==================== -->
+    <section id="tab-settings" class="hidden space-y-3.5">
+      <!-- Google Apps Script Sync Card -->
+      <div class="glass rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold flex items-center gap-2">
+              <span>Google Sheet 雲端同步</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
+              貼上 Google Apps Script 部署網址 (<code class="text-skyAccent">/exec</code>)，即可跨裝置同步訓練及摸高紀錄。
+            </p>
+          </div>
+          <span id="settings-sync-badge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-white/5 text-slate-400 border border-white/10 whitespace-nowrap">
+            未設定
+          </span>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-[11px] font-semibold text-slate-400 block">Apps Script Web App URL</label>
+          <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs font-medium text-white focus:outline-none focus:border-skyAccent">
+          <div class="flex gap-2">
+            <button type="button" data-action="save-gas-url" class="flex-1 py-2.5 rounded-xl bg-skyAccent text-black font-extrabold text-xs tap-active">
+              儲存網址
+            </button>
+            <button type="button" data-action="clear-gas-url" class="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-bold text-xs tap-active">
+              清除
+            </button>
+          </div>
+        </div>
+
+        <!-- Auto-push toggle -->
+        <div class="flex items-center justify-between pt-2 border-t border-white/5">
+          <div>
+            <div class="text-xs font-bold text-slate-200">儲存後自動上傳 (Auto-Push)</div>
+            <div class="text-[10px] text-slate-400">完成訓練或新增摸高時，自動背景備份</div>
+          </div>
+          <button type="button" data-action="toggle-autopush" id="autopush-toggle" class="w-12 h-7 rounded-full p-1 transition-colors duration-200 bg-limePulse flex items-center justify-end tap-active" aria-label="切換自動上傳">
+            <span class="w-5 h-5 rounded-full bg-black shadow-md"></span>
+          </button>
+        </div>
+
+        <!-- Sync Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+          <button type="button" data-action="push-sheet" id="btn-push" class="w-full py-3 rounded-xl bg-limePulse/15 text-limePulse border border-limePulse/30 font-bold text-xs flex items-center justify-center gap-1.5 tap-active">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            立即上傳到 Google Sheet (Push)
+          </button>
+          <button type="button" data-action="pull-sheet" id="btn-pull" class="w-full py-3 rounded-xl bg-skyAccent/15 text-skyAccent border border-skyAccent/30 font-bold text-xs flex items-center justify-center gap-1.5 tap-active">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            從 Google Sheet 拉取最新資料 (Pull)
+          </button>
+        </div>
+
+        <!-- Last sync metadata -->
+        <div class="bg-white/5 rounded-xl px-3 py-2 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>上次同步時間</span>
+          <span id="last-sync-time" class="font-semibold text-slate-200">從未同步</span>
+        </div>
+      </div>
+
+      <!-- Collapsible JSON Backup / Restore -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <button type="button" data-action="toggle-backup" class="w-full px-4 py-3.5 flex items-center justify-between tap-active">
+          <div class="text-left">
+            <div class="text-sm font-bold">本機 JSON 備份與還原</div>
+            <div class="text-[11px] text-slate-400">下載 / 複製 / 貼上還原完整紀錄</div>
+          </div>
+          <svg id="backup-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <div id="backup-panel" class="hidden px-4 pb-4 pt-2 border-t border-white/5 space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-action="export-json" class="py-2.5 rounded-xl bg-skyAccent/15 text-skyAccent border border-skyAccent/25 text-xs font-bold tap-active">
+              下載 JSON
+            </button>
+            <button type="button" data-action="copy-json" class="py-2.5 rounded-xl bg-white/10 text-white border border-white/15 text-xs font-bold tap-active">
+              複製 JSON
+            </button>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-slate-400 block mb-1">匯入 JSON 檔案</label>
+            <label class="block w-full py-2.5 rounded-xl bg-white/5 border border-dashed border-white/20 text-slate-300 text-xs font-bold text-center cursor-pointer tap-active">
+              選擇 .json 檔案還原
+              <input type="file" accept=".json" id="import-json-file" class="hidden">
+            </label>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-semibold text-slate-400 block">或貼上 JSON 字串還原</label>
+            <textarea id="paste-json-input" rows="3" placeholder='{"workouts":[...],"jumps":[...]}' class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-slate-200 focus:outline-none focus:border-limePulse"></textarea>
+            <button type="button" data-action="restore-pasted-json" class="w-full py-2.5 rounded-xl bg-limePulse/15 text-limePulse border border-limePulse/25 text-xs font-bold tap-active">
+              從貼上內容還原
+            </button>
+          </div>
+          <button type="button" data-action="reset-demo" class="w-full py-2 rounded-xl text-[11px] font-semibold text-amberWarn/85 hover:text-amberWarn border border-amberWarn/25 mt-1 tap-active">
+            重設為示範資料
+          </button>
+        </div>
+      </div>
+
+      <!-- Storage Info Footer -->
+      <div class="text-center text-[10px] text-slate-500 pt-1">
+        VolleyPower Log・本機 Key: <span class="text-slate-400">VolleyPower_v1</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar (4 Tabs) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-nav">
+    <div class="max-w-[520px] mx-auto grid grid-cols-4 pt-2 px-1">
+      <button type="button" data-action="switch-tab" data-tab="workout" id="nav-workout" class="flex flex-col items-center justify-center py-1.5 gap-1 text-limePulse tap-active">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        <span class="text-[10px] font-bold">訓練</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="jump" id="nav-jump" class="flex flex-col items-center justify-center py-1.5 gap-1 text-slate-400 tap-active">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/>
+        </svg>
+        <span class="text-[10px] font-bold">摸高</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="history" id="nav-history" class="flex flex-col items-center justify-center py-1.5 gap-1 text-slate-400 tap-active">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span class="text-[10px] font-bold">紀錄</span>
+      </button>
+      <button type="button" data-action="switch-tab" data-tab="settings" id="nav-settings" class="flex flex-col items-center justify-center py-1.5 gap-1 text-slate-400 tap-active">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span class="text-[10px] font-bold">設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'VolleyPower_v1';
+    const GAS_URL_KEY = 'VolleyPower_GasUrl_v1';
+    const SYNC_META_KEY = 'VolleyPower_SyncMeta_v1';
+
+    // Permanent Program Definition (5 warm-ups + strictly 6 main exercises per day)
+    const PROGRAM = {
+      A: {
+        title: 'Day A (下身彈跳)',
+        warmups: [
+          'Hip 90/90 & Thoracic Mobility (髖關節及胸椎活動度)',
+          "World's Greatest Stretch (世界最偉大伸展)",
+          'Mini-Band Lateral Walk (彈力帶側走)',
+          'Pogo Jumps (快速腳踝彈性跳)',
+          'Sub-max Approach Jump (低強度助跑跳啟動)'
+        ],
+        exercises: [
+          { id: 'hang_clean', name: 'Barbell Hang Clean / Power Clean', sets: 4, minReps: 3, maxReps: 4, inc: 2.5, unit: 'kg', tag: '必備・爆發力', defaultW: 60 },
+          { id: 'back_squat', name: 'Barbell Back Squat', sets: 4, minReps: 4, maxReps: 5, inc: 2.5, unit: 'kg', tag: '必備・最大肌力', defaultW: 90 },
+          { id: 'depth_jump', name: 'Depth Jump', sets: 3, minReps: 4, maxReps: 5, inc: 0, unit: 'cm', tag: '反應力量', defaultW: 40 },
+          { id: 'rdl', name: 'Barbell Romanian Deadlift (RDL)', sets: 3, minReps: 6, maxReps: 8, inc: 2.5, unit: 'kg', tag: '後側鏈肌力', defaultW: 80 },
+          { id: 'copenhagen', name: 'Copenhagen Plank', sets: 3, minReps: 20, maxReps: 30, inc: 0, unit: 's', tag: '排球防傷輔助', isTime: true, defaultW: 0 },
+          { id: 'calf_raise', name: 'Bent-Knee Calf Raise (Seated/Soleus)', sets: 3, minReps: 10, maxReps: 12, inc: 2, unit: 'kg', tag: '比目魚肌緩衝', defaultW: 30 }
+        ]
+      },
+      B: {
+        title: 'Day B (上身爆發)',
+        warmups: [
+          'Band Pull-Aparts (彈力帶水平拉開)',
+          'Shoulder Dislocates (肩關節繞環)',
+          'Quadruped T-Spine Rotation (四足胸椎旋轉)',
+          'Scapular Wall Slides (靠牆滑動啟動前鋸肌)',
+          'Plyo Push-Up / Light Med Ball Slam (輕量神經激活)'
+        ],
+        exercises: [
+          { id: 'mb_slam', name: 'Med Ball Overhead Slam / Rotational Throw', sets: 4, minReps: 5, maxReps: 6, inc: 1.5, unit: 'kg', tag: '揮臂爆發力', defaultW: 8 },
+          { id: 'landmine_press', name: 'Landmine Press / Explosive Push Press', sets: 4, minReps: 5, maxReps: 6, inc: 2, unit: 'kg', tag: '上推爆發力', defaultW: 25 },
+          { id: 'weighted_pullup', name: 'Weighted Pull-Up / Chin-Up', sets: 3, minReps: 5, maxReps: 6, inc: 1.25, unit: 'kg', tag: '下拉平衡', defaultW: 10 },
+          { id: 'ext_rotation', name: 'Cable / Band External Rotation (90/90)', sets: 3, minReps: 12, maxReps: 15, inc: 1.25, unit: 'kg', tag: '肩袖防夾擠', defaultW: 5 },
+          { id: 'pallof_press', name: 'Half-Kneeling Cable Chop / Pallof Press', sets: 3, minReps: 10, maxReps: 12, inc: 1.25, unit: 'kg', tag: '抗旋轉核心', defaultW: 10 },
+          { id: 'face_pulls', name: 'Face Pulls', sets: 3, minReps: 12, maxReps: 15, inc: 1.25, unit: 'kg', tag: '肩胛後縮健康', defaultW: 15 }
+        ]
+      }
+    };
+
+    function getTodayDDMMYYYY() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    }
+
+    function formatDisplayDateTime(iso) {
+      if (!iso) return '從未同步';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return iso;
+      const dateStr = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+      const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return `${dateStr} ${timeStr}`;
+    }
+
+    function createInitialData() {
+      return {
+        currentDay: 'A',
+        warmupDone: { A: [false, false, false, false, false], B: [false, false, false, false, false] },
+        activeSets: {},
+        workouts: [
+          {
+            id: 'w_init_b',
+            date: '21-12-2026',
+            day: 'B',
+            exercises: [
+              { id: 'mb_slam', name: 'Med Ball Overhead Slam / Rotational Throw', sets: [{ w: 8, r: 6 }, { w: 8, r: 6 }, { w: 8, r: 6 }, { w: 8, r: 6 }] },
+              { id: 'landmine_press', name: 'Landmine Press / Explosive Push Press', sets: [{ w: 25, r: 6 }, { w: 25, r: 6 }, { w: 25, r: 5 }, { w: 25, r: 5 }] },
+              { id: 'weighted_pullup', name: 'Weighted Pull-Up / Chin-Up', sets: [{ w: 10, r: 6 }, { w: 10, r: 6 }, { w: 10, r: 6 }] },
+              { id: 'ext_rotation', name: 'Cable / Band External Rotation (90/90)', sets: [{ w: 5, r: 15 }, { w: 5, r: 14 }, { w: 5, r: 14 }] },
+              { id: 'pallof_press', name: 'Half-Kneeling Cable Chop / Pallof Press', sets: [{ w: 10, r: 12 }, { w: 10, r: 12 }, { w: 10, r: 12 }] },
+              { id: 'face_pulls', name: 'Face Pulls', sets: [{ w: 15, r: 15 }, { w: 15, r: 15 }, { w: 15, r: 15 }] }
+            ]
+          },
+          {
+            id: 'w_init_a',
+            date: '18-12-2026',
+            day: 'A',
+            exercises: [
+              { id: 'hang_clean', name: 'Barbell Hang Clean / Power Clean', sets: [{ w: 60, r: 4 }, { w: 60, r: 4 }, { w: 60, r: 4 }, { w: 60, r: 4 }] },
+              { id: 'back_squat', name: 'Barbell Back Squat', sets: [{ w: 92.5, r: 5 }, { w: 92.5, r: 5 }, { w: 92.5, r: 4 }, { w: 92.5, r: 4 }] },
+              { id: 'depth_jump', name: 'Depth Jump', sets: [{ w: 40, r: 5 }, { w: 40, r: 5 }, { w: 40, r: 5 }] },
+              { id: 'rdl', name: 'Barbell Romanian Deadlift (RDL)', sets: [{ w: 80, r: 8 }, { w: 80, r: 8 }, { w: 80, r: 8 }] },
+              { id: 'copenhagen', name: 'Copenhagen Plank', sets: [{ w: 0, r: 25 }, { w: 0, r: 25 }, { w: 0, r: 25 }] },
+              { id: 'calf_raise', name: 'Bent-Knee Calf Raise (Seated/Soleus)', sets: [{ w: 30, r: 12 }, { w: 30, r: 12 }, { w: 30, r: 12 }] }
+            ]
+          }
+        ],
+        jumps: [
+          { id: 'j_init_2', date: '22-12-2026', reach: 230, sj: 288, cmj: 295, approach: 312 },
+          { id: 'j_init_1', date: '22-11-2026', reach: 230, sj: 285, cmj: 291, approach: 307 }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.workouts)) return parsed;
+        }
+      } catch (e) {}
+      const init = createInitialData();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(init)); } catch (e) {}
+      return init;
+    }
+
+    function loadGasUrl() {
+      try { return (localStorage.getItem(GAS_URL_KEY) || '').trim(); } catch (e) { return ''; }
+    }
+
+    function loadSyncMeta() {
+      try {
+        const raw = localStorage.getItem(SYNC_META_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { status: 'idle', lastSyncedAt: null, autoPush: true, lastError: '' };
+    }
+
+    let state = loadState();
+    let syncMeta = loadSyncMeta();
+    let currentTab = 'workout';
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function saveSyncMeta() {
+      try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch (e) {}
+      renderSyncStatus();
+    }
+
+    // Toast Notification
+    let toastTimer;
+    function showToast(msg, colorClass = 'bg-limePulse') {
+      const toast = document.getElementById('toast');
+      const dot = document.getElementById('toast-dot');
+      document.getElementById('toast-msg').textContent = msg;
+      dot.className = `w-2 h-2 rounded-full flex-shrink-0 ${colorClass}`;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已複製到剪貼簿！', 'bg-limePulse');
+      } catch (e) {
+        showToast('複製失敗，請手動選取', 'bg-amberWarn');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== GOOGLE APPS SCRIPT SYNC ====================
+    function renderSyncStatus() {
+      const gasUrl = loadGasUrl();
+      const pill = document.getElementById('header-sync-pill');
+      const dot = document.getElementById('header-sync-dot');
+      const text = document.getElementById('header-sync-text');
+      const badge = document.getElementById('settings-sync-badge');
+      const lastTimeEl = document.getElementById('last-sync-time');
+      const autoBtn = document.getElementById('autopush-toggle');
+
+      if (!gasUrl) {
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-white/5 text-slate-400 border-white/10';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+        text.textContent = '未設定雲端';
+        if (badge) {
+          badge.textContent = '未設定';
+          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-white/5 text-slate-400 border border-white/10 whitespace-nowrap';
+        }
+      } else if (syncMeta.status === 'syncing') {
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-skyAccent/10 text-skyAccent border-skyAccent/25';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-skyAccent animate-pulse';
+        text.textContent = '同步中...';
+        if (badge) {
+          badge.textContent = '同步中...';
+          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-skyAccent/15 text-skyAccent border border-skyAccent/25 whitespace-nowrap';
+        }
+      } else if (syncMeta.status === 'error') {
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-roseAlert/10 text-roseAlert border-roseAlert/25';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-roseAlert';
+        text.textContent = '同步失敗';
+        if (badge) {
+          badge.textContent = '失敗';
+          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-roseAlert/15 text-roseAlert border border-roseAlert/25 whitespace-nowrap';
+        }
+      } else if (syncMeta.status === 'synced') {
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-limePulse/10 text-limePulse border-limePulse/25';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-limePulse';
+        text.textContent = '已同步';
+        if (badge) {
+          badge.textContent = '已同步';
+          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-limePulse/15 text-limePulse border border-limePulse/25 whitespace-nowrap';
+        }
+      } else {
+        pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-white/5 text-slate-200 border-white/15';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amberWarn';
+        text.textContent = '待同步';
+        if (badge) {
+          badge.textContent = '已連接';
+          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-amberWarn/15 text-amberWarn border border-amberWarn/25 whitespace-nowrap';
+        }
+      }
+
+      if (lastTimeEl) {
+        lastTimeEl.textContent = formatDisplayDateTime(syncMeta.lastSyncedAt);
+      }
+      if (autoBtn) {
+        const isOn = syncMeta.autoPush !== false;
+        autoBtn.className = `w-12 h-7 rounded-full p-1 transition-colors duration-200 flex items-center tap-active ${isOn ? 'bg-limePulse justify-end' : 'bg-white/15 justify-start'}`;
+      }
+    }
+
+    async function pushToSheet(stateObj, silent = false) {
+      const gasUrl = loadGasUrl();
+      if (!gasUrl) {
+        if (!silent) showToast('請先在「設定」貼上 Apps Script 網址', 'bg-amberWarn');
+        return false;
+      }
+      syncMeta.status = 'syncing';
+      saveSyncMeta();
+      try {
+        const res = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ data: stateObj })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Upload failed');
+        syncMeta.status = 'synced';
+        syncMeta.lastSyncedAt = json.updatedAt || new Date().toISOString();
+        syncMeta.lastError = '';
+        saveSyncMeta();
+        if (!silent) showToast('已上傳到 Google Sheet！', 'bg-limePulse');
+        return true;
+      } catch (err) {
+        syncMeta.status = 'error';
+        syncMeta.lastError = err.message || 'Network error';
+        saveSyncMeta();
+        if (!silent) showToast('上傳失敗：請檢查部署網址或權限', 'bg-roseAlert');
+        return false;
+      }
+    }
+
+    async function pullFromSheet() {
+      const gasUrl = loadGasUrl();
+      if (!gasUrl) {
+        showToast('請先在「設定」貼上 Apps Script 網址', 'bg-amberWarn');
+        return false;
+      }
+      syncMeta.status = 'syncing';
+      saveSyncMeta();
+      try {
+        const res = await fetch(`${gasUrl}?t=${Date.now()}`, { cache: 'no-store' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Pull failed');
+        if (json.data && Array.isArray(json.data.workouts)) {
+          state = json.data;
+          saveState();
+          renderAll();
+          syncMeta.status = 'synced';
+          syncMeta.lastSyncedAt = json.updatedAt || new Date().toISOString();
+          syncMeta.lastError = '';
+          saveSyncMeta();
+          showToast('已從 Google Sheet 拉取最新資料！', 'bg-skyAccent');
+        } else {
+          syncMeta.status = 'synced';
+          syncMeta.lastSyncedAt = new Date().toISOString();
+          saveSyncMeta();
+          showToast('雲端暫無資料，保留本機紀錄', 'bg-amberWarn');
+        }
+        return true;
+      } catch (err) {
+        syncMeta.status = 'error';
+        syncMeta.lastError = err.message || 'Network error';
+        saveSyncMeta();
+        showToast('拉取失敗：請檢查部署網址或網路', 'bg-roseAlert');
+        return false;
+      }
+    }
+
+    function maybeAutoPush() {
+      if (loadGasUrl() && syncMeta.autoPush !== false) {
+        pushToSheet(state, true);
+      }
+    }
+
+    // ==================== DOUBLE PROGRESSION ENGINE ====================
+    function getSuggestion(ex) {
+      let lastEx = null;
+      for (const w of state.workouts) {
+        const found = w.exercises.find(item => item.id === ex.id);
+        if (found && found.sets && found.sets.length > 0) {
+          lastEx = found;
+          break;
+        }
+      }
+
+      if (!lastEx) {
+        return {
+          weight: ex.defaultW,
+          reps: ex.minReps,
+          badge: ex.isTime ? `首次：每邊 ${ex.minReps}s` : `首次：${ex.defaultW}${ex.unit} × ${ex.minReps}`,
+          isLevelUp: false,
+          lastSummary: '未有紀錄'
+        };
+      }
+
+      const lastW = Number(lastEx.sets[0].w) || 0;
+      const allHitMax = lastEx.sets.every(s => Number(s.r) >= ex.maxReps);
+      const lastRepsStr = lastEx.sets.map(s => s.r).join('/');
+
+      if (ex.isTime) {
+        if (allHitMax) {
+          return {
+            weight: 0,
+            reps: ex.maxReps,
+            badge: `維持 ${ex.maxReps}s (可嘗試負重)`,
+            isLevelUp: true,
+            lastSummary: `上次: ${lastRepsStr}s`
+          };
+        }
+        const nextR = Math.min(ex.maxReps, Math.max(...lastEx.sets.map(s => Number(s.r))) + 5);
+        return {
+          weight: 0,
+          reps: nextR,
+          badge: `爭取突破：每邊 ${nextR}s`,
+          isLevelUp: false,
+          lastSummary: `上次: ${lastRepsStr}s`
+        };
+      }
+
+      if (allHitMax && ex.inc > 0) {
+        const nextW = Math.round((lastW + ex.inc) * 100) / 100;
+        return {
+          weight: nextW,
+          reps: ex.minReps,
+          badge: `🔥 加磅：${nextW}${ex.unit} × ${ex.minReps}下`,
+          isLevelUp: true,
+          lastSummary: `上次: ${lastW}${ex.unit} (${lastRepsStr})`
+        };
+      }
+
+      if (allHitMax && ex.inc === 0) {
+        return {
+          weight: lastW,
+          reps: ex.maxReps,
+          badge: `已達上限：專注觸地速度與高度`,
+          isLevelUp: true,
+          lastSummary: `上次: ${lastW}${ex.unit} (${lastRepsStr})`
+        };
+      }
+
+      return {
+        weight: lastW,
+        reps: ex.maxReps,
+        badge: `維持 ${lastW}${ex.unit}・衝擊 ${ex.maxReps}下`,
+        isLevelUp: false,
+        lastSummary: `上次: ${lastW}${ex.unit} (${lastRepsStr})`
+      };
+    }
+
+    function ensureActiveSets(day) {
+      if (!state.activeSets) state.activeSets = {};
+      if (!state.activeSets[day]) state.activeSets[day] = {};
+      PROGRAM[day].exercises.forEach(ex => {
+        if (!state.activeSets[day][ex.id] || state.activeSets[day][ex.id].length !== ex.sets) {
+          const sug = getSuggestion(ex);
+          state.activeSets[day][ex.id] = Array.from({ length: ex.sets }, () => ({
+            w: sug.weight,
+            r: sug.reps,
+            done: false
+          }));
+        }
+      });
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      document.getElementById('header-date').textContent = getTodayDDMMYYYY();
+      renderSyncStatus();
+      renderWorkoutTab();
+      if (currentTab === 'jump') renderJumpTab();
+      if (currentTab === 'history') renderHistoryTab();
+      if (currentTab === 'settings') renderSettingsTab();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['workout', 'jump', 'history', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const nav = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          const color = (t === 'workout' && state.currentDay === 'B') ? 'text-skyAccent' : 'text-limePulse';
+          nav.className = `flex flex-col items-center justify-center py-1.5 gap-1 ${color} tap-active`;
+        } else {
+          nav.className = 'flex flex-col items-center justify-center py-1.5 gap-1 text-slate-400 tap-active';
+        }
+      });
+      if (tab === 'jump') renderJumpTab();
+      if (tab === 'history') renderHistoryTab();
+      if (tab === 'settings') renderSettingsTab();
+    }
+
+    function renderWarmup() {
+      const d = state.currentDay;
+      const items = PROGRAM[d].warmups;
+      const doneArr = (state.warmupDone && state.warmupDone[d]) || [];
+      const count = doneArr.filter(Boolean).length;
+      document.getElementById('warmup-status').textContent = `已完成 ${count} / ${items.length} 項`;
+
+      document.getElementById('warmup-list').innerHTML = items.map((label, i) => {
+        const checked = !!doneArr[i];
+        return `
+          <button type="button" data-action="toggle-warmup-item" data-idx="${i}" class="w-full flex items-center gap-3 py-1.5 text-left tap-active">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center border transition-all flex-shrink-0 ${checked ? (d === 'A' ? 'bg-limePulse border-limePulse text-black' : 'bg-skyAccent border-skyAccent text-black') : 'border-white/25'}">
+              ${checked ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </span>
+            <span class="text-xs font-medium ${checked ? 'text-slate-500 line-through' : 'text-slate-200'}">${label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderExercises() {
+      const d = state.currentDay;
+      const isA = d === 'A';
+      const accentText = isA ? 'text-limePulse' : 'text-skyAccent';
+      const accentBg = isA ? 'bg-limePulse' : 'bg-skyAccent';
+      const container = document.getElementById('exercises-container');
+
+      let completedExCount = 0;
+
+      container.innerHTML = PROGRAM[d].exercises.map((ex, exIdx) => {
+        const sug = getSuggestion(ex);
+        const sets = state.activeSets[d][ex.id];
+        const doneSets = sets.filter(s => s.done).length;
+        const isAllDone = doneSets === ex.sets;
+        if (isAllDone) completedExCount++;
+
+        const badgeClass = sug.isLevelUp
+          ? 'bg-limePulse/15 text-limePulse border-limePulse/30'
+          : 'bg-amberWarn/10 text-amberWarn border-amberWarn/25';
+
+        const stepW = ex.inc > 0 ? ex.inc : 2.5;
+
+        return `
+          <div class="glass rounded-2xl p-3.5 transition-all ${isAllDone ? 'border-white/15 opacity-90' : ''}">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="min-w-0">
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-[11px] font-bold text-slate-500 flex-shrink-0">0${exIdx + 1}</span>
+                  <h3 class="text-[14px] font-extrabold tracking-tight text-white leading-snug">${ex.name}</h3>
+                </div>
+                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">${ex.tag}</span>
+                  <span class="text-[10px] text-slate-400 font-medium">${ex.sets}組 × ${ex.minReps}-${ex.maxReps}${ex.isTime ? 's' : '下'}</span>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold ${isAllDone ? accentText : 'text-slate-400'} whitespace-nowrap flex-shrink-0">${doneSets}/${ex.sets}</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold mb-2.5 ${badgeClass}">
+              <span class="truncate">${sug.badge}</span>
+              <span class="text-[10px] font-medium opacity-75 whitespace-nowrap">${sug.lastSummary}</span>
+            </div>
+
+            <div class="space-y-1.5">
+              ${sets.map((s, sIdx) => `
+                <div class="flex items-center gap-1.5 ${s.done ? 'opacity-55' : ''}">
+                  <span class="w-5 text-[11px] font-bold text-slate-500 text-center flex-shrink-0">${sIdx + 1}</span>
+
+                  ${ex.isTime ? `
+                    <div class="flex-1 bg-white/5 rounded-xl px-2.5 py-2 text-[11px] text-slate-400 font-medium">
+                      每邊秒數 (s)
+                    </div>
+                  ` : `
+                    <div class="flex-1 flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden">
+                      <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" data-delta="-${stepW}" class="px-2.5 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">−</button>
+                      <input type="number" step="0.25" value="${s.w}" data-input="set-val" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" class="w-full bg-transparent text-center text-sm font-bold text-white focus:outline-none">
+                      <span class="text-[10px] text-slate-500 pr-0.5">${ex.unit}</span>
+                      <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" data-delta="${stepW}" class="px-2.5 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">＋</button>
+                    </div>
+                  `}
+
+                  <div class="w-24 flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden flex-shrink-0">
+                    <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" data-delta="-1" class="px-2 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">−</button>
+                    <input type="number" value="${s.r}" data-input="set-val" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" class="w-full bg-transparent text-center text-sm font-bold text-white focus:outline-none">
+                    <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" data-delta="1" class="px-2 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">＋</button>
+                  </div>
+
+                  <button type="button" data-action="toggle-set" data-ex="${ex.id}" data-sidx="${sIdx}" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border transition-all tap-active ${s.done ? `${accentBg} border-transparent text-black` : 'bg-white/5 border-white/15 text-slate-400'}">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                    </svg>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('workout-progress-text').textContent = `${completedExCount} / 6 完成`;
+      document.getElementById('workout-progress-text').className = `text-xs font-bold ${isA ? 'text-limePulse' : 'text-skyAccent'}`;
+    }
+
+    function renderWorkoutTab() {
+      const d = state.currentDay;
+      const isA = d === 'A';
+      document.getElementById('btn-day-A').className = `py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active ${isA ? 'bg-limePulse text-black shadow-md' : 'text-slate-400 hover:text-white'}`;
+      document.getElementById('btn-day-B').className = `py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active ${!isA ? 'bg-skyAccent text-black shadow-md' : 'text-slate-400 hover:text-white'}`;
+
+      document.getElementById('btn-finish').className = `w-full py-4 rounded-2xl font-extrabold text-base text-black transition-all shadow-lg tap-active flex items-center justify-center gap-2 ${isA ? 'bg-limePulse shadow-limePulse/20' : 'bg-skyAccent shadow-skyAccent/20'}`;
+
+      if (currentTab === 'workout') {
+        document.getElementById('nav-workout').className = `flex flex-col items-center justify-center py-1.5 gap-1 ${isA ? 'text-limePulse' : 'text-skyAccent'} tap-active`;
+      }
+
+      ensureActiveSets(d);
+      renderWarmup();
+      renderExercises();
+    }
+
+    function renderJumpTab() {
+      const grid = document.getElementById('jump-metrics-grid');
+      const diag = document.getElementById('diagnostic-card');
+      const chartCard = document.getElementById('jump-chart-card');
+      const list = document.getElementById('jump-history-list');
+
+      if (!state.jumps.length) {
+        grid.innerHTML = '';
+        diag.innerHTML = '<div class="text-sm text-slate-400">未有摸高紀錄，請先新增數據。</div>';
+        chartCard.innerHTML = '';
+        list.innerHTML = '';
+        return;
+      }
+
+      const cur = state.jumps[0];
+      const prev = state.jumps[1] || null;
+      const pbSJ = Math.max(...state.jumps.map(j => j.sj));
+      const pbCMJ = Math.max(...state.jumps.map(j => j.cmj));
+      const pbApp = Math.max(...state.jumps.map(j => j.approach));
+
+      const netSJ = cur.sj - cur.reach;
+      const netCMJ = cur.cmj - cur.reach;
+      const netApp = cur.approach - cur.reach;
+      const eur = netSJ > 0 ? (netCMJ / netSJ) : 0;
+      const appGain = netApp - netCMJ;
+
+      const card = (label, val, sub, isPB) => `
+        <div class="glass rounded-2xl p-3.5 relative">
+          ${isPB ? '<span class="absolute top-2.5 right-2.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-limePulse/20 text-limePulse">PB</span>' : ''}
+          <div class="text-[11px] font-semibold text-slate-400">${label}</div>
+          <div class="text-2xl font-extrabold tracking-tight mt-0.5">${val}<span class="text-xs font-semibold text-slate-500 ml-0.5">cm</span></div>
+          <div class="text-[11px] text-slate-400 font-medium mt-0.5">${sub}</div>
+        </div>
+      `;
+
+      grid.innerHTML =
+        card('站立摸高 (Reach)', cur.reach, `日期: ${cur.date}`, false) +
+        card('蹲跳 (SJ)', cur.sj, `淨跳: ${netSJ.toFixed(1)} cm`, cur.sj === pbSJ && state.jumps.length > 1) +
+        card('反向跳 (CMJ)', cur.cmj, `淨跳: ${netCMJ.toFixed(1)} cm`, cur.cmj === pbCMJ && state.jumps.length > 1) +
+        card('助跑跳 (Approach)', cur.approach, `淨跳: ${netApp.toFixed(1)} cm`, cur.approach === pbApp && state.jumps.length > 1);
+
+      let statusTitle = '比例平衡';
+      let statusColor = 'text-limePulse border-limePulse/25 bg-limePulse/10';
+      let advice = '目前最大肌力同彈性轉換理想，按現有課表持續漸進超負荷。';
+
+      if (eur < 1.05) {
+        statusTitle = '反應力量偏弱';
+        statusColor = 'text-amberWarn border-amberWarn/25 bg-amberWarn/10';
+        advice = 'EUR < 1.05：建議喺 Day A 提高 Depth Jump 同 Pogo Jumps 質素與比例，縮短起跳觸地時間。';
+      } else if (eur > 1.15) {
+        statusTitle = '絕對肌力空間大';
+        statusColor = 'text-skyAccent border-skyAccent/25 bg-skyAccent/10';
+        advice = 'EUR > 1.15：彈性唔錯但底層肌力未夠，建議專注推高 Barbell Back Squat 同 RDL 嘅重量。';
+      } else if (prev && cur.cmj > prev.cmj && cur.approach <= prev.approach) {
+        statusTitle = '助跑轉換停滯';
+        statusColor = 'text-amberWarn border-amberWarn/25 bg-amberWarn/10';
+        advice = 'CMJ 有進步但助跑跳停滯：請檢查助跑最後兩步煞車轉換 (penultimate step) 同 Hang Clean 拉起速度。';
+      }
+
+      const deltaText = prev
+        ? `<div class="text-[11px] text-slate-400">對比上次助跑：<b class="text-white">${cur.approach - prev.approach >= 0 ? '+' : ''}${(cur.approach - prev.approach).toFixed(1)} cm</b></div>`
+        : '';
+
+      diag.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-extrabold">智能檢視與課表建議</div>
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${statusColor} whitespace-nowrap">${statusTitle}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 py-2 border-y border-white/5">
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold">EUR (CMJ ÷ SJ)</div>
+            <div class="text-xl font-extrabold text-white">${eur.toFixed(2)}</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 font-semibold">助跑增益 (App − CMJ)</div>
+            <div class="text-xl font-extrabold text-limePulse">+${appGain.toFixed(1)}<span class="text-xs ml-0.5 text-slate-400">cm</span></div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-200 leading-relaxed font-medium">${advice}</p>
+        ${deltaText}
+      `;
+
+      // Simple Visual Trend Chart (Recent 6 records, oldest -> newest)
+      const recent = state.jumps.slice(0, 6).reverse();
+      const maxVal = Math.max(...recent.map(j => j.approach - j.reach), 40);
+      chartCard.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-slate-300">淨彈跳趨勢 (cm)</div>
+          <div class="flex items-center gap-2 text-[10px] text-slate-400 font-semibold">
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-skyAccent inline-block"></i>CMJ</span>
+            <span class="flex items-center gap-1"><i class="w-2 h-2 rounded-sm bg-limePulse inline-block"></i>助跑</span>
+          </div>
+        </div>
+        <div class="flex items-end justify-between gap-2 h-28 pt-3">
+          ${recent.map(j => {
+            const nCmj = Math.max(0, j.cmj - j.reach);
+            const nApp = Math.max(0, j.approach - j.reach);
+            const hCmj = Math.round((nCmj / maxVal) * 100);
+            const hApp = Math.round((nApp / maxVal) * 100);
+            const shortDate = j.date.slice(0, 5);
+            return `
+              <div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
+                <div class="flex items-end gap-0.5 h-20 w-full justify-center">
+                  <div class="w-2.5 rounded-t bg-skyAccent/85" style="height:${hCmj}%" title="CMJ ${nCmj}cm"></div>
+                  <div class="w-2.5 rounded-t bg-limePulse" style="height:${hApp}%" title="助跑 ${nApp}cm"></div>
+                </div>
+                <span class="text-[9px] text-slate-400 font-semibold">${shortDate}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      list.innerHTML = state.jumps.map(j => `
+        <div class="glass rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-300">${j.date}</span>
+          <div class="flex items-center gap-2.5 font-semibold text-slate-400">
+            <span>SJ <b class="text-white">${j.sj}</b></span>
+            <span>CMJ <b class="text-skyAccent">${j.cmj}</b></span>
+            <span>助跑 <b class="text-limePulse">${j.approach}</b></span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistoryTab() {
+      const container = document.getElementById('workout-history-list');
+      if (!state.workouts.length) {
+        container.innerHTML = '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">未有過往訓練紀錄</div>';
+        return;
+      }
+
+      container.innerHTML = state.workouts.map((w, idx) => {
+        const isA = w.day === 'A';
+        const totalVol = w.exercises.reduce((sum, ex) => sum + ex.sets.reduce((s2, st) => s2 + (Number(st.w) || 0) * (Number(st.r) || 0), 0), 0);
+        return `
+          <div class="glass rounded-2xl overflow-hidden">
+            <button type="button" data-action="toggle-hist" data-idx="${idx}" class="w-full px-4 py-3 flex items-center justify-between tap-active">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold ${isA ? 'bg-limePulse/15 text-limePulse' : 'bg-skyAccent/15 text-skyAccent'}">${w.day}</span>
+                <div class="text-left">
+                  <div class="text-sm font-bold">${w.date}・Day ${w.day}</div>
+                  <div class="text-[11px] text-slate-400">${w.exercises.length} 動作・總量 ${Math.round(totalVol)} kg</div>
+                </div>
+              </div>
+              <span class="text-xs text-slate-500">展開</span>
+            </button>
+            <div id="hist-${idx}" class="hidden px-4 pb-3.5 pt-2 border-t border-white/5 space-y-1.5">
+              ${w.exercises.map(ex => `
+                <div class="flex items-start justify-between gap-2 text-[11px]">
+                  <span class="text-slate-300 font-medium">${ex.name}</span>
+                  <span class="text-slate-400 font-semibold text-right whitespace-nowrap">${ex.sets.map(s => s.w > 0 ? `${s.w}×${s.r}` : `${s.r}`).join(' | ')}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsTab() {
+      const input = document.getElementById('gas-url-input');
+      if (input && document.activeElement !== input) {
+        input.value = loadGasUrl();
+      }
+      renderSyncStatus();
+    }
+
+    // ==================== EVENT DELEGATION ====================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'switch-tab') {
+        switchTab(btn.dataset.tab);
+      } else if (action === 'goto-settings') {
+        switchTab('settings');
+      } else if (action === 'switch-day') {
+        state.currentDay = btn.dataset.day;
+        saveState();
+        renderWorkoutTab();
+      } else if (action === 'toggle-warmup') {
+        document.getElementById('warmup-list').classList.toggle('hidden');
+        document.getElementById('warmup-chevron').classList.toggle('rotate-180');
+      } else if (action === 'toggle-warmup-item') {
+        const idx = Number(btn.dataset.idx);
+        const d = state.currentDay;
+        if (!state.warmupDone) state.warmupDone = { A: [], B: [] };
+        state.warmupDone[d][idx] = !state.warmupDone[d][idx];
+        saveState();
+        renderWarmup();
+      } else if (action === 'adj-set') {
+        const { ex, sidx, field, delta } = btn.dataset;
+        const d = state.currentDay;
+        const cur = Number(state.activeSets[d][ex][Number(sidx)][field]) || 0;
+        const next = Math.max(0, Math.round((cur + Number(delta)) * 100) / 100);
+        state.activeSets[d][ex][Number(sidx)][field] = next;
+        saveState();
+        renderExercises();
+      } else if (action === 'toggle-set') {
+        const { ex, sidx } = btn.dataset;
+        const d = state.currentDay;
+        state.activeSets[d][ex][Number(sidx)].done = !state.activeSets[d][ex][Number(sidx)].done;
+        saveState();
+        renderExercises();
+      } else if (action === 'finish-workout') {
+        const d = state.currentDay;
+        const loggedExercises = PROGRAM[d].exercises.map(ex => ({
+          id: ex.id,
+          name: ex.name,
+          sets: state.activeSets[d][ex.id].map(s => ({ w: Number(s.w) || 0, r: Number(s.r) || 0 }))
+        }));
+        state.workouts.unshift({
+          id: 'w_' + Date.now(),
+          date: getTodayDDMMYYYY(),
+          day: d,
+          exercises: loggedExercises
+        });
+        state.warmupDone[d] = [false, false, false, false, false];
+        delete state.activeSets[d];
+        saveState();
+        renderWorkoutTab();
+        showToast(`已儲存 Day ${d} 並更新下次建議！`, d === 'A' ? 'bg-limePulse' : 'bg-skyAccent');
+        maybeAutoPush();
+      } else if (action === 'toggle-jump-form') {
+        const form = document.getElementById('jump-form');
+        const chev = document.getElementById('jump-form-chevron');
+        form.classList.toggle('hidden');
+        chev.classList.toggle('rotate-180');
+        if (!form.classList.contains('hidden')) {
+          const latest = state.jumps[0] || { reach: 230, sj: 285, cmj: 291, approach: 307 };
+          document.getElementById('j-date').value = getTodayDDMMYYYY();
+          document.getElementById('j-reach').value = latest.reach;
+          document.getElementById('j-sj').value = latest.sj;
+          document.getElementById('j-cmj').value = latest.cmj;
+          document.getElementById('j-approach').value = latest.approach;
+        }
+      } else if (action === 'toggle-hist') {
+        document.getElementById(`hist-${btn.dataset.idx}`).classList.toggle('hidden');
+      } else if (action === 'copy-latest-workout') {
+        const w = state.workouts[0];
+        if (!w) return showToast('未有可複製嘅訓練紀錄', 'bg-amberWarn');
+        let txt = `VolleyPower Log - ${w.date} (Day ${w.day})\n`;
+        w.exercises.forEach(ex => {
+          txt += `• ${ex.name}: ${ex.sets.map(s => s.w > 0 ? `${s.w}kg×${s.r}` : `${s.r}`).join(', ')}\n`;
+        });
+        copyTextToClipboard(txt, '已複製訓練紀錄文字！');
+      } else if (action === 'copy-latest-jump') {
+        const j = state.jumps[0];
+        if (!j) return showToast('未有可複製嘅摸高紀錄', 'bg-amberWarn');
+        const txt = `VolleyPower 摸高紀錄 (${j.date})\nReach: ${j.reach}cm\nSJ: ${j.sj}cm (+${(j.sj - j.reach).toFixed(1)})\nCMJ: ${j.cmj}cm (+${(j.cmj - j.reach).toFixed(1)})\nApproach: ${j.approach}cm (+${(j.approach - j.reach).toFixed(1)})`;
+        copyTextToClipboard(txt, '已複製摸高紀錄文字！');
+      } else if (action === 'save-gas-url') {
+        const url = document.getElementById('gas-url-input').value.trim();
+        if (url && !url.startsWith('https://')) {
+          return showToast('請輸入有效嘅 https:// Apps Script 網址', 'bg-amberWarn');
+        }
+        try { localStorage.setItem(GAS_URL_KEY, url); } catch (e) {}
+        syncMeta.status = 'idle';
+        saveSyncMeta();
+        showToast(url ? '已儲存 Google Sheet 網址！' : '已清除網址', 'bg-skyAccent');
+      } else if (action === 'clear-gas-url') {
+        document.getElementById('gas-url-input').value = '';
+        try { localStorage.removeItem(GAS_URL_KEY); } catch (e) {}
+        syncMeta.status = 'idle';
+        saveSyncMeta();
+        showToast('已清除雲端設定', 'bg-amberWarn');
+      } else if (action === 'toggle-autopush') {
+        syncMeta.autoPush = syncMeta.autoPush === false ? true : false;
+        saveSyncMeta();
+        showToast(syncMeta.autoPush ? '已開啟自動上傳' : '已關閉自動上傳', syncMeta.autoPush ? 'bg-limePulse' : 'bg-amberWarn');
+      } else if (action === 'push-sheet') {
+        pushToSheet(state, false);
+      } else if (action === 'pull-sheet') {
+        pullFromSheet();
+      } else if (action === 'toggle-backup') {
+        document.getElementById('backup-panel').classList.toggle('hidden');
+        document.getElementById('backup-chevron').classList.toggle('rotate-180');
+      } else if (action === 'export-json') {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `VolleyPower_Backup_${getTodayDDMMYYYY()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('已下載 JSON 備份檔案', 'bg-skyAccent');
+      } else if (action === 'copy-json') {
+        copyTextToClipboard(JSON.stringify(state, null, 2), '已複製完整 JSON 備份！');
+      } else if (action === 'restore-pasted-json') {
+        const raw = document.getElementById('paste-json-input').value.trim();
+        if (!raw) return showToast('請先貼上 JSON 內容', 'bg-amberWarn');
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.workouts)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            document.getElementById('paste-json-input').value = '';
+            showToast('JSON 還原成功！', 'bg-limePulse');
+          } else {
+            showToast('JSON 格式不正確', 'bg-amberWarn');
+          }
+        } catch (err) {
+          showToast('JSON 解析失敗', 'bg-roseAlert');
+        }
+      } else if (action === 'reset-demo') {
+        state = createInitialData();
+        saveState();
+        renderAll();
+        showToast('已重設為示範資料', 'bg-amberWarn');
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target.dataset && target.dataset.input === 'set-val') {
+        const { ex, sidx, field } = target.dataset;
+        const d = state.currentDay;
+        state.activeSets[d][ex][Number(sidx)][field] = target.value === '' ? '' : Number(target.value);
+        saveState();
+      } else if (target.id === 'import-json-file') {
+        const file = target.files && target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.workouts)) {
+              state = parsed;
+              saveState();
+              renderAll();
+              showToast('檔案還原成功！', 'bg-limePulse');
+            } else {
+              showToast('檔案格式不正確', 'bg-amberWarn');
+            }
+          } catch (err) {
+            showToast('讀取檔案失敗', 'bg-roseAlert');
+          }
+        };
+        reader.readAsText(file);
+        target.value = '';
+      }
+    });
+
+    document.getElementById('jump-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.jumps.unshift({
+        id: 'j_' + Date.now(),
+        date: document.getElementById('j-date').value.trim() || getTodayDDMMYYYY(),
+        reach: Number(document.getElementById('j-reach').value),
+        sj: Number(document.getElementById('j-sj').value),
+        cmj: Number(document.getElementById('j-cmj').value),
+        approach: Number(document.getElementById('j-approach').value)
+      });
+      saveState();
+      document.getElementById('jump-form').classList.add('hidden');
+      document.getElementById('jump-form-chevron').classList.remove('rotate-180');
+      renderJumpTab();
+      showToast('已更新摸高紀錄！', 'bg-limePulse');
+      maybeAutoPush();
+    });
+
+    // Boot
+    renderAll();
+  </script>
+</body>
+</html>
