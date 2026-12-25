@@ -27,98 +27,96 @@
     }
   </script>
   <style>
-    :root {
-      color-scheme: dark;
-    }
+    :root { color-scheme: dark; }
     html, body {
       background-color: #000000;
       color: #F8FAFC;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
+      touch-action: manipulation;
     }
     .glass {
-      background: rgba(20, 20, 24, 0.78);
+      background: rgba(18, 18, 22, 0.84);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .glass-header {
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: max(10px, env(safe-area-inset-top));
     }
     .glass-nav {
-      background: rgba(10, 10, 12, 0.88);
+      background: rgba(10, 10, 12, 0.92);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid rgba(255, 255, 255, 0.09);
       padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
     input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-    .pb-safe {
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 12px));
-    }
-    .tap-active:active {
-      transform: scale(0.97);
-      transition: transform 0.08s ease;
-    }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .pb-safe { padding-bottom: calc(104px + env(safe-area-inset-bottom, 12px)); }
+    .tap-active:active { transform: scale(0.97); transition: transform 0.08s ease; }
   </style>
 </head>
 <body class="bg-oled text-slate-100 min-h-screen antialiased selection:bg-limePulse selection:text-black">
 
-  <!-- Toast / Non-blocking Message Box -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full glass border border-white/15 text-xs sm:text-sm font-semibold shadow-2xl transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
+  <!-- Toast -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full glass border border-white/15 text-xs font-semibold shadow-2xl transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 whitespace-nowrap max-w-[92vw]">
     <span id="toast-dot" class="w-2 h-2 rounded-full bg-limePulse flex-shrink-0"></span>
     <span id="toast-msg" class="truncate">已儲存</span>
   </div>
 
-  <!-- Custom In-App Confirmation Modal (No browser confirm/alert) -->
+  <!-- Custom Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="glass rounded-2xl p-5 max-w-[340px] w-full border border-white/15 space-y-4 shadow-2xl">
       <div class="space-y-1.5">
-        <h3 id="confirm-title" class="text-base font-extrabold text-white">確認清除所有資料？</h3>
-        <p id="confirm-desc" class="text-xs text-slate-300 leading-relaxed">清除後會刪除所有本機訓練同摸高紀錄，重新開始空白紀錄，唔會自動載入示範資料。</p>
+        <h3 id="confirm-title" class="text-base font-extrabold text-white">確認操作？</h3>
+        <p id="confirm-desc" class="text-xs text-slate-300 leading-relaxed"></p>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" data-action="close-confirm" class="py-2.5 rounded-xl bg-white/10 text-slate-200 text-xs font-bold tap-active">取消</button>
-        <button type="button" data-action="exec-confirm" id="confirm-ok-btn" class="py-2.5 rounded-xl bg-roseAlert text-black text-xs font-extrabold tap-active">確認清除</button>
+        <button type="button" data-action="close-confirm" class="py-3 rounded-xl bg-white/10 text-slate-200 text-xs font-bold tap-active">取消</button>
+        <button type="button" data-action="exec-confirm" id="confirm-ok-btn" class="py-3 rounded-xl bg-roseAlert text-black text-xs font-extrabold tap-active">確認</button>
       </div>
     </div>
   </div>
-      <button type="button" data-action="goto-settings" id="header-sync-pill" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-white/5 text-slate-300 border-white/10">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass-header">
+    <div class="max-w-[520px] mx-auto px-3.5 pb-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 class="text-base font-extrabold tracking-tight text-white truncate">VolleyPower Log</h1>
+          <span id="header-day-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-limePulse/15 text-limePulse border border-limePulse/30">DAY A</span>
+        </div>
+        <p class="text-[11px] text-slate-400 truncate">排球爆發力・右膝保護版</p>
+      </div>
+      <button type="button" data-action="goto-settings" id="header-sync-pill" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-white/5 text-slate-300 border-white/10">
         <span id="header-sync-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
         <span id="header-sync-text">未設定雲端</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Container (max-width 520px centered) -->
   <main class="px-3.5 pt-3 pb-safe max-w-[520px] mx-auto">
 
-    <!-- ==================== TAB 1: WORKOUT ==================== -->
+    <!-- TAB 1: WORKOUT -->
     <section id="tab-workout" class="space-y-3.5">
-      <!-- Segmented Day Switcher -->
       <div class="glass p-1 rounded-2xl grid grid-cols-2 gap-1">
-        <button type="button" data-action="switch-day" data-day="A" id="btn-day-A" class="py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active">
-          Day A (下身彈跳)
-        </button>
-        <button type="button" data-action="switch-day" data-day="B" id="btn-day-B" class="py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active">
-          Day B (上身爆發)
-        </button>
+        <button type="button" data-action="switch-day" data-day="A" id="btn-day-A" class="py-3 rounded-xl text-sm font-bold transition-all tap-active">Day A (下身彈跳)</button>
+        <button type="button" data-action="switch-day" data-day="B" id="btn-day-B" class="py-3 rounded-xl text-sm font-bold transition-all tap-active">Day B (上身爆發)</button>
       </div>
 
-      <!-- Collapsible Warm-up (5 items, not counted toward main 6) -->
       <div class="glass rounded-2xl overflow-hidden">
-        <button type="button" data-action="toggle-warmup" class="w-full px-4 py-3 flex items-center justify-between tap-active">
+        <button type="button" data-action="toggle-warmup" class="w-full px-4 py-3.5 flex items-center justify-between tap-active">
           <div class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-xl bg-white/10 flex items-center justify-center text-sm">🔥</span>
+            <span class="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-sm">🔥</span>
             <div class="text-left">
-              <div class="text-sm font-bold">熱身啟動 (不計入 6 個主動作)</div>
+              <div class="text-sm font-bold">熱身啟動 (5 項・不計入主動作)</div>
               <div id="warmup-status" class="text-[11px] text-slate-400">已完成 0 / 5 項</div>
             </div>
           </div>
@@ -129,46 +127,49 @@
         <div id="warmup-list" class="hidden px-4 pb-3.5 pt-1 space-y-2 border-t border-white/5"></div>
       </div>
 
-      <!-- Main 6 Exercises Header -->
-      <div class="flex items-center justify-between px-1 pt-1">
+      <div class="flex items-center justify-between px-1 pt-0.5">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">今日主課表 (6 個核心動作)</h2>
         <span id="workout-progress-text" class="text-xs font-bold text-limePulse">0 / 6 完成</span>
       </div>
 
-      <!-- Exercises Container -->
       <div id="exercises-container" class="space-y-3"></div>
 
-      <!-- Finish Workout CTA -->
-      <div class="pt-2">
-        <button type="button" data-action="finish-workout" id="btn-finish" class="w-full py-4 rounded-2xl font-extrabold text-base text-black bg-limePulse hover:brightness-110 transition-all shadow-lg shadow-limePulse/20 tap-active flex items-center justify-center gap-2">
+      <!-- 右膝 24h 腫痛快捷註記 -->
+      <div class="glass rounded-2xl p-3.5 space-y-2.5 border border-white/10">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-white">右膝 24h 腫痛快捷註記</span>
+          <span id="knee-24h-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">未標記</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-action="set-knee-24h" data-level="none" data-knee-btn="none" class="py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-slate-300 tap-active">無痛</button>
+          <button type="button" data-action="set-knee-24h" data-level="mild" data-knee-btn="mild" class="py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-amberWarn tap-active">微腫/緊</button>
+          <button type="button" data-action="set-knee-24h" data-level="flare" data-knee-btn="flare" class="py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-roseAlert tap-active">腫痛↑</button>
+        </div>
+        <input type="text" id="knee-24h-note" data-input="knee-24h-note" placeholder="選填：位置／晨僵／樓梯痛感..." class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amberWarn">
+      </div>
+
+      <div class="pt-1.5">
+        <button type="button" data-action="finish-workout" id="btn-finish" class="w-full py-4 rounded-2xl font-extrabold text-base text-black bg-limePulse tap-active flex items-center justify-center gap-2 shadow-lg shadow-limePulse/20">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
           </svg>
           完成今日訓練
         </button>
-        <p class="text-center text-[11px] text-slate-500 mt-2">
-          儲存後自動計算下次 Double Progression 建議重量與次數
-        </p>
+        <p class="text-center text-[11px] text-slate-500 mt-2">儲存後自動更新 Double Progression 建議並觸發 Auto-Push</p>
       </div>
     </section>
 
-    <!-- ==================== TAB 2: JUMP & DIAGNOSTICS ==================== -->
+    <!-- TAB 2: JUMP -->
     <section id="tab-jump" class="hidden space-y-3.5">
-      <!-- 2x2 Latest Metrics -->
       <div class="grid grid-cols-2 gap-2.5" id="jump-metrics-grid"></div>
-
-      <!-- Diagnostic Coaching Card -->
       <div id="diagnostic-card" class="glass rounded-2xl p-4 space-y-3 border border-white/10"></div>
-
-      <!-- Visual Trend Bars -->
       <div id="jump-chart-card" class="glass rounded-2xl p-4 space-y-3"></div>
 
-      <!-- Collapsible Add Jump Record Form -->
       <div class="glass rounded-2xl overflow-hidden">
         <button type="button" data-action="toggle-jump-form" class="w-full px-4 py-3.5 flex items-center justify-between tap-active">
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-xl bg-limePulse/15 text-limePulse flex items-center justify-center text-sm font-bold">＋</span>
-            <span class="text-sm font-bold">新增 / 記錄摸高測試</span>
+            <span class="text-sm font-bold">新增摸高測試</span>
           </div>
           <svg id="jump-form-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
@@ -197,13 +198,10 @@
               <input type="number" step="0.5" id="j-approach" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:border-limePulse">
             </div>
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl bg-limePulse text-black font-extrabold text-sm tap-active">
-            儲存摸高紀錄
-          </button>
+          <button type="submit" class="w-full py-3 rounded-xl bg-limePulse text-black font-extrabold text-sm tap-active">儲存摸高紀錄</button>
         </form>
       </div>
 
-      <!-- Jump History List -->
       <div class="pt-1">
         <div class="flex items-center justify-between px-1 mb-2">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">摸高歷史紀錄</h3>
@@ -213,180 +211,132 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: HISTORY ==================== -->
+    <!-- TAB 3: HISTORY -->
     <section id="tab-history" class="hidden space-y-3.5">
-      <!-- Quick Gemini Review Export -->
       <div class="glass rounded-2xl p-4 border border-skyAccent/25 bg-skyAccent/5 space-y-2.5">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="text-sm font-extrabold text-white flex items-center gap-1.5">
-              <span>🤖 複製給 Gemini 檢視</span>
-            </div>
-            <div class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">一鍵打包最新訓練、做唔到原因同摸高 EUR 數據，直接貼去 Gemini 問調整建議</div>
-          </div>
-        </div>
-        <button type="button" data-action="copy-gemini-review" class="w-full py-3 rounded-xl bg-skyAccent text-black font-extrabold text-xs tap-active shadow-lg shadow-skyAccent/15">
-          複製給 Gemini 檢視 (最新訓練 + 摸高)
-        </button>
+        <div class="text-sm font-extrabold text-white">🤖 複製給 Gemini 檢視</div>
+        <div class="text-[11px] text-slate-300 leading-relaxed">打包最新訓練、跳過原因、右膝 24h 註記、EUR 與 2–4 週觀察背景，直接貼上提問。</div>
+        <button type="button" data-action="copy-gemini-review" class="w-full py-3 rounded-xl bg-skyAccent text-black font-extrabold text-xs tap-active">複製給 Gemini 檢視</button>
       </div>
 
-      <!-- Quick WhatsApp Export -->
       <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
         <div>
           <div class="text-sm font-bold">匯出最近一次訓練</div>
-          <div class="text-[11px] text-slate-400">一鍵複製文字，貼去 WhatsApp / Notes</div>
+          <div class="text-[11px] text-slate-400">WhatsApp / Notes 純文字</div>
         </div>
-        <button type="button" data-action="copy-latest-workout" class="px-3.5 py-2.5 rounded-xl bg-limePulse/15 hover:bg-limePulse/25 text-xs font-bold text-limePulse border border-limePulse/25 whitespace-nowrap tap-active">
-          複製文字
-        </button>
+        <button type="button" data-action="copy-latest-workout" class="px-3.5 py-2.5 rounded-xl bg-limePulse/15 text-xs font-bold text-limePulse border border-limePulse/25 whitespace-nowrap tap-active">複製文字</button>
       </div>
 
-      <!-- Past Workouts List -->
       <div>
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-2">過往訓練紀錄</h3>
         <div id="workout-history-list" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- ==================== TAB 4: SETTINGS & CLOUD SYNC ==================== -->
+    <!-- TAB 4: SETTINGS -->
     <section id="tab-settings" class="hidden space-y-3.5">
-      <!-- Google Apps Script Sync Card -->
+      <!-- 雲端同步卡 -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="text-base font-extrabold flex items-center gap-2">
-              <span>Google Sheet 雲端同步</span>
-            </h2>
-            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">
-              貼上 Google Apps Script 部署網址 (<code class="text-skyAccent">/exec</code>)，即可跨裝置同步訓練及摸高紀錄。
-            </p>
+            <h2 class="text-base font-extrabold">Google Sheet 雲端同步</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5 leading-relaxed">貼上 Apps Script <code class="text-skyAccent">/exec</code> 網址進行雙向同步。</p>
           </div>
-          <span id="settings-sync-badge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-white/5 text-slate-400 border border-white/10 whitespace-nowrap">
-            未設定
-          </span>
+          <span id="settings-sync-badge" class="text-[10px] font-bold px-2 py-1 rounded-full bg-white/5 text-slate-400 border border-white/10 whitespace-nowrap">未設定</span>
         </div>
 
         <div class="space-y-2">
-          <label class="text-[11px] font-semibold text-slate-400 block">Apps Script Web App URL</label>
           <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs font-medium text-white focus:outline-none focus:border-skyAccent">
           <div class="flex gap-2">
-            <button type="button" data-action="save-gas-url" class="flex-1 py-2.5 rounded-xl bg-skyAccent text-black font-extrabold text-xs tap-active">
-              儲存網址
-            </button>
-            <button type="button" data-action="clear-gas-url" class="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-bold text-xs tap-active">
-              清除
-            </button>
+            <button type="button" data-action="save-gas-url" class="flex-1 py-2.5 rounded-xl bg-skyAccent text-black font-extrabold text-xs tap-active">儲存網址</button>
+            <button type="button" data-action="clear-gas-url" class="px-3.5 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-bold text-xs tap-active">清除</button>
           </div>
         </div>
 
-        <!-- Auto-push toggle -->
         <div class="flex items-center justify-between pt-2 border-t border-white/5">
           <div>
-            <div class="text-xs font-bold text-slate-200">儲存後自動上傳 (Auto-Push)</div>
-            <div class="text-[10px] text-slate-400">完成訓練或新增摸高時，自動背景備份</div>
+            <div class="text-xs font-bold text-slate-200">Auto-Push 自動上傳</div>
+            <div class="text-[10px] text-slate-400">完成訓練或更新摸高時自動同步</div>
           </div>
-          <button type="button" data-action="toggle-autopush" id="autopush-toggle" class="w-12 h-7 rounded-full p-1 transition-colors duration-200 bg-limePulse flex items-center justify-end tap-active" aria-label="切換自動上傳">
+          <button type="button" data-action="toggle-autopush" id="autopush-toggle" class="w-12 h-7 rounded-full p-1 transition-colors bg-limePulse flex items-center justify-end tap-active" aria-label="切換自動上傳">
             <span class="w-5 h-5 rounded-full bg-black shadow-md"></span>
           </button>
         </div>
 
-        <!-- Sync Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <button type="button" data-action="push-sheet" id="btn-push" class="w-full py-3 rounded-xl bg-limePulse/15 text-limePulse border border-limePulse/30 font-bold text-xs flex items-center justify-center gap-1.5 tap-active">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-            </svg>
-            立即上傳到 Google Sheet (Push)
-          </button>
-          <button type="button" data-action="pull-sheet" id="btn-pull" class="w-full py-3 rounded-xl bg-skyAccent/15 text-skyAccent border border-skyAccent/30 font-bold text-xs flex items-center justify-center gap-1.5 tap-active">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
-          <div class="pt-2 border-t border-white/10 space-y-2">
-            <button type="button" data-action="prompt-clear-all" class="w-full py-2.5 rounded-xl bg-roseAlert/15 text-roseAlert border border-roseAlert/30 text-xs font-extrabold tap-active">
-              一鍵清除所有資料 / 示範資料
-            </button>
-            <button type="button" data-action="reset-demo" class="w-full py-2 rounded-xl text-[11px] font-semibold text-amberWarn/85 hover:text-amberWarn border border-amberWarn/25 tap-active">
-              重設為示範資料
-            </button>
-          </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" data-action="push-sheet" class="py-3 rounded-xl bg-limePulse/15 text-limePulse border border-limePulse/30 font-bold text-xs tap-active">立即上傳 (Push)</button>
+          <button type="button" data-action="pull-sheet" class="py-3 rounded-xl bg-skyAccent/15 text-skyAccent border border-skyAccent/30 font-bold text-xs tap-active">立即拉取 (Pull)</button>
         </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+          <span>最後同步</span>
+          <span id="settings-last-sync" class="font-semibold text-slate-300">尚未同步</span>
+        </div>
+
+        <div id="sync-error-box" class="hidden text-[11px] text-roseAlert bg-roseAlert/10 border border-roseAlert/25 rounded-xl px-3 py-2"></div>
       </div>
 
-      <!-- Collapsible JSON Backup / Restore -->
+      <!-- JSON 備份與還原（貼上區預設收合） -->
       <div class="glass rounded-2xl overflow-hidden">
         <button type="button" data-action="toggle-backup" class="w-full px-4 py-3.5 flex items-center justify-between tap-active">
           <div class="text-left">
-            <div class="text-sm font-bold">本機 JSON 備份與還原</div>
-            <div class="text-[11px] text-slate-400">下載 / 複製 / 貼上還原完整紀錄</div>
+            <div class="text-sm font-bold">JSON 備份與還原</div>
+            <div class="text-[11px] text-slate-400">下載 / 複製 / 檔案或貼上還原</div>
           </div>
           <svg id="backup-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
           </svg>
         </button>
-        <div id="backup-panel" class="hidden px-4 pb-4 pt-2 border-t border-white/5 space-y-3">
+        <div id="backup-panel" class="hidden px-4 pb-4 pt-2 border-t border-white/5 space-y-2.5">
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-action="export-json" class="py-2.5 rounded-xl bg-skyAccent/15 text-skyAccent border border-skyAccent/25 text-xs font-bold tap-active">
-              下載 JSON
-            </button>
-            <button type="button" data-action="copy-json" class="py-2.5 rounded-xl bg-white/10 text-white border border-white/15 text-xs font-bold tap-active">
-              複製 JSON
-            </button>
+            <button type="button" data-action="export-json" class="py-2.5 rounded-xl bg-skyAccent/15 text-skyAccent border border-skyAccent/25 text-xs font-bold tap-active">下載 JSON</button>
+            <button type="button" data-action="copy-json" class="py-2.5 rounded-xl bg-white/10 text-white border border-white/15 text-xs font-bold tap-active">複製 JSON</button>
           </div>
-          <div>
-            <label class="text-[11px] font-semibold text-slate-400 block mb-1">匯入 JSON 檔案</label>
-            <label class="block w-full py-2.5 rounded-xl bg-white/5 border border-dashed border-white/20 text-slate-300 text-xs font-bold text-center cursor-pointer tap-active">
-              選擇 .json 檔案還原
-              <input type="file" accept=".json" id="import-json-file" class="hidden">
-            </label>
-          </div>
-          <div class="space-y-1.5">
-            <label class="text-[11px] font-semibold text-slate-400 block">或貼上 JSON 字串還原</label>
-            <textarea id="paste-json-input" rows="3" placeholder='{"workouts":[...],"jumps":[...]}' class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-slate-200 focus:outline-none focus:border-limePulse"></textarea>
-            <button type="button" data-action="restore-pasted-json" class="w-full py-2.5 rounded-xl bg-limePulse/15 text-limePulse border border-limePulse/25 text-xs font-bold tap-active">
-              從貼上內容還原
+          <label class="block w-full py-2.5 rounded-xl bg-white/5 border border-dashed border-white/20 text-slate-300 text-xs font-bold text-center cursor-pointer tap-active">
+            選擇 .json 檔案還原
+            <input type="file" accept=".json" id="import-json-file" class="hidden">
+          </label>
+          <div class="rounded-xl bg-black/40 border border-white/10 overflow-hidden">
+            <button type="button" data-action="toggle-paste-json" class="w-full px-3 py-2.5 flex items-center justify-between text-xs font-bold text-slate-300 tap-active">
+              <span>貼上 JSON 還原（收合）</span>
+              <span id="paste-json-chevron" class="text-[10px] text-slate-400">展開</span>
             </button>
+            <div id="paste-json-panel" class="hidden px-3 pb-3 space-y-2 border-t border-white/5">
+              <textarea id="paste-json-input" rows="3" placeholder='{"workouts":[...],"jumps":[...]}' class="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-slate-200 focus:outline-none focus:border-limePulse"></textarea>
+              <button type="button" data-action="restore-pasted-json" class="w-full py-2.5 rounded-xl bg-limePulse/15 text-limePulse border border-limePulse/25 text-xs font-bold tap-active">從貼上內容還原</button>
+            </div>
           </div>
-          <button type="button" data-action="reset-demo" class="w-full py-2 rounded-xl text-[11px] font-semibold text-amberWarn/85 hover:text-amberWarn border border-amberWarn/25 mt-1 tap-active">
-            重設為示範資料
-          </button>
         </div>
       </div>
 
-      <!-- Storage Info Footer -->
-      <div class="text-center text-[10px] text-slate-500 pt-1">
-        VolleyPower Log・本機 Key: <span class="text-slate-400">VolleyPower_v1</span>
+      <!-- 獨立危險操作卡 -->
+      <div class="glass rounded-2xl p-4 border border-roseAlert/25 space-y-2.5">
+        <div>
+          <h3 class="text-sm font-extrabold text-roseAlert">危險操作</h3>
+          <p class="text-[11px] text-slate-400">會影響本機 VolleyPower_v1 紀錄，建議先備份。</p>
+        </div>
+        <button type="button" data-action="prompt-clear-all" class="w-full py-3 rounded-xl bg-roseAlert/15 text-roseAlert border border-roseAlert/35 text-xs font-extrabold tap-active">一鍵清除所有資料</button>
+        <button type="button" data-action="prompt-reset-demo" class="w-full py-2.5 rounded-xl text-[11px] font-semibold text-amberWarn bg-amberWarn/10 border border-amberWarn/25 tap-active">重設為示範資料</button>
       </div>
     </section>
-
   </main>
 
-  <!-- Fixed Bottom Navigation Bar (4 Tabs) -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 glass-nav">
     <div class="max-w-[520px] mx-auto grid grid-cols-4 pt-2 px-1">
       <button type="button" data-action="switch-tab" data-tab="workout" id="nav-workout" class="flex flex-col items-center justify-center py-1.5 gap-1 text-limePulse tap-active">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         <span class="text-[10px] font-bold">訓練</span>
       </button>
       <button type="button" data-action="switch-tab" data-tab="jump" id="nav-jump" class="flex flex-col items-center justify-center py-1.5 gap-1 text-slate-400 tap-active">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/>
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
         <span class="text-[10px] font-bold">摸高</span>
       </button>
       <button type="button" data-action="switch-tab" data-tab="history" id="nav-history" class="flex flex-col items-center justify-center py-1.5 gap-1 text-slate-400 tap-active">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span class="text-[10px] font-bold">紀錄</span>
       </button>
       <button type="button" data-action="switch-tab" data-tab="settings" id="nav-settings" class="flex flex-col items-center justify-center py-1.5 gap-1 text-slate-400 tap-active">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span class="text-[10px] font-bold">設定</span>
       </button>
     </div>
@@ -397,42 +347,41 @@
     const GAS_URL_KEY = 'VolleyPower_GasUrl_v1';
     const SYNC_META_KEY = 'VolleyPower_SyncMeta_v1';
 
-    // Permanent Program Definition (5 warm-ups + strictly 6 main exercises per day)
     const PROGRAM = {
       A: {
         title: 'Day A (下身彈跳・右膝保護版)',
         warmups: [
-          'Hip 90/90 & Thoracic Mobility (髖關節及胸椎活動度)',
-          "World's Greatest Stretch (世界最偉大伸展)",
-          'Mini-Band Lateral Walk (彈力帶側走・穩定膝外翻)',
-          'Low-Impact Ankle Stiffness / Sub-max Pogo (低衝擊腳踝剛性)',
-          'Isometric Knee Extension Hold (無痛股四頭肌等長鎮痛)'
+          'Hip 90/90 & Thoracic Mobility',
+          "World's Greatest Stretch",
+          'Mini-Band Lateral Walk',
+          'Low-Impact Ankle Stiffness / Sub-max Pogo',
+          'Isometric Knee Extension Hold'
         ],
         exercises: [
-          { id: 'hang_clean', name: 'Barbell Power Clean (中高接槓)', sets: 4, minReps: 3, maxReps: 3, inc: 2.5, unit: 'kg', tag: '爆發力・痛即停', defaultW: 70 },
+          { id: 'hang_clean', name: 'Barbell Power Clean (中高接槓)', sets: 4, minReps: 3, maxReps: 3, inc: 2.5, unit: 'kg', tag: '痛即停', defaultW: 70 },
           { id: 'back_squat', name: 'Box Squat (無痛高度・控1秒停頓)', sets: 3, minReps: 4, maxReps: 5, inc: 2.5, unit: 'kg', tag: '暫代全蹲・護膝', defaultW: 65 },
           { id: 'depth_jump', name: 'Box Step-down / 雙腳短停落地', sets: 3, minReps: 4, maxReps: 5, inc: 0, unit: 'cm', tag: '降級低衝擊', defaultW: 30 },
-          { id: 'rdl', name: 'Barbell RDL (微屈膝15-20°鎖死)', sets: 3, minReps: 6, maxReps: 6, inc: 2.5, unit: 'kg', tag: '後側鏈・穩定保留', defaultW: 80 },
-          { id: 'copenhagen', name: 'Short-lever Copenhagen / 側臥內收等長', sets: 3, minReps: 20, maxReps: 30, inc: 0, unit: 's', tag: '護右膝外側微調', isTime: true, defaultW: 0 },
+          { id: 'rdl', name: 'Barbell RDL (微屈膝15-20°鎖死)', sets: 3, minReps: 6, maxReps: 6, inc: 2.5, unit: 'kg', tag: '後側鏈', defaultW: 80 },
+          { id: 'copenhagen', name: 'Short-lever Copenhagen / 側臥內收等長', sets: 3, minReps: 20, maxReps: 30, inc: 0, unit: 's', tag: '護右膝外側', isTime: true, defaultW: 0 },
           { id: 'calf_raise', name: 'Bent-Knee Calf Raise (控制離心)', sets: 3, minReps: 8, maxReps: 10, inc: 2, unit: 'kg', tag: '比目魚肌吸震', defaultW: 40 }
         ]
       },
       B: {
         title: 'Day B (上身爆發・跟腱剛性)',
         warmups: [
-          'Band Pull-Aparts (彈力帶水平拉開)',
-          'Shoulder Dislocates (肩關節繞環)',
-          'Quadruped T-Spine Rotation (四足胸椎旋轉)',
-          'Scapular Wall Slides (靠牆滑動啟動前鋸肌)',
-          'Low-Impact Pogo / Tendon Stiffness (低衝擊腳踝跟腱剛性)'
+          'Band Pull-Aparts',
+          'Shoulder Dislocates',
+          'Quadruped T-Spine Rotation',
+          'Scapular Wall Slides',
+          'Low-Impact Pogo / Tendon Stiffness'
         ],
         exercises: [
-          { id: 'mb_slam', name: 'Med Ball Overhead Slam / Rotational Throw', sets: 4, minReps: 5, maxReps: 6, inc: 1.5, unit: 'kg', tag: '揮臂爆發力', defaultW: 8 },
-          { id: 'landmine_press', name: 'Landmine Press / Explosive Push Press', sets: 4, minReps: 5, maxReps: 6, inc: 2, unit: 'kg', tag: '上推爆發力', defaultW: 25 },
+          { id: 'mb_slam', name: 'Med Ball Overhead Slam / Rotational Throw', sets: 4, minReps: 5, maxReps: 6, inc: 1.5, unit: 'kg', tag: '揮臂爆發', defaultW: 8 },
+          { id: 'landmine_press', name: 'Landmine Press / Explosive Push Press', sets: 4, minReps: 5, maxReps: 6, inc: 2, unit: 'kg', tag: '上推爆發', defaultW: 25 },
           { id: 'weighted_pullup', name: 'Weighted Pull-Up / Chin-Up', sets: 3, minReps: 5, maxReps: 6, inc: 1.25, unit: 'kg', tag: '下拉平衡', defaultW: 10 },
-          { id: 'ext_rotation', name: 'Cable / Band External Rotation (90/90)', sets: 3, minReps: 12, maxReps: 15, inc: 1.25, unit: 'kg', tag: '肩袖防夾擠', defaultW: 5 },
+          { id: 'ext_rotation', name: 'Cable / Band External Rotation (90/90)', sets: 3, minReps: 12, maxReps: 15, inc: 1.25, unit: 'kg', tag: '肩袖健康', defaultW: 5 },
           { id: 'pallof_press', name: 'Half-Kneeling Cable Chop / Pallof Press', sets: 3, minReps: 10, maxReps: 12, inc: 1.25, unit: 'kg', tag: '抗旋轉核心', defaultW: 10 },
-          { id: 'face_pulls', name: 'Face Pulls', sets: 3, minReps: 12, maxReps: 15, inc: 1.25, unit: 'kg', tag: '肩胛後縮健康', defaultW: 15 }
+          { id: 'face_pulls', name: 'Face Pulls', sets: 3, minReps: 12, maxReps: 15, inc: 1.25, unit: 'kg', tag: '肩胛後縮', defaultW: 15 }
         ]
       }
     };
@@ -442,13 +391,16 @@
       return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
     }
 
-    function formatDisplayDateTime(iso) {
-      if (!iso) return '從未同步';
+    function formatSyncTimestamp(iso) {
+      if (!iso) return '尚未同步';
       const d = new Date(iso);
-      if (isNaN(d.getTime())) return iso;
-      const dateStr = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
-      const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      return `${dateStr} ${timeStr}`;
+      if (Number.isNaN(d.getTime())) return '尚未同步';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const min = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}-${mm}-${yyyy} ${hh}:${min}`;
     }
 
     function createInitialData() {
@@ -456,39 +408,17 @@
         currentDay: 'A',
         warmupDone: { A: [false, false, false, false, false], B: [false, false, false, false, false] },
         activeSets: {},
-        workouts: [
-          {
-            id: 'w_init_b',
-            date: '21-12-2026',
-            day: 'B',
-            exercises: [
-              { id: 'mb_slam', name: 'Med Ball Overhead Slam / Rotational Throw', sets: [{ w: 8, r: 6 }, { w: 8, r: 6 }, { w: 8, r: 6 }, { w: 8, r: 6 }] },
-              { id: 'landmine_press', name: 'Landmine Press / Explosive Push Press', sets: [{ w: 25, r: 6 }, { w: 25, r: 6 }, { w: 25, r: 5 }, { w: 25, r: 5 }] },
-              { id: 'weighted_pullup', name: 'Weighted Pull-Up / Chin-Up', sets: [{ w: 10, r: 6 }, { w: 10, r: 6 }, { w: 10, r: 6 }] },
-              { id: 'ext_rotation', name: 'Cable / Band External Rotation (90/90)', sets: [{ w: 5, r: 15 }, { w: 5, r: 14 }, { w: 5, r: 14 }] },
-              { id: 'pallof_press', name: 'Half-Kneeling Cable Chop / Pallof Press', sets: [{ w: 10, r: 12 }, { w: 10, r: 12 }, { w: 10, r: 12 }] },
-              { id: 'face_pulls', name: 'Face Pulls', sets: [{ w: 15, r: 15 }, { w: 15, r: 15 }, { w: 15, r: 15 }] }
-            ]
-          },
-          {
-            id: 'w_init_a',
-            date: '18-12-2026',
-            day: 'A',
-            exercises: [
-              { id: 'hang_clean', name: 'Barbell Hang Clean / Power Clean', sets: [{ w: 60, r: 4 }, { w: 60, r: 4 }, { w: 60, r: 4 }, { w: 60, r: 4 }] },
-              { id: 'back_squat', name: 'Barbell Back Squat', sets: [{ w: 92.5, r: 5 }, { w: 92.5, r: 5 }, { w: 92.5, r: 4 }, { w: 92.5, r: 4 }] },
-              { id: 'depth_jump', name: 'Depth Jump', sets: [{ w: 40, r: 5 }, { w: 40, r: 5 }, { w: 40, r: 5 }] },
-              { id: 'rdl', name: 'Barbell Romanian Deadlift (RDL)', sets: [{ w: 80, r: 8 }, { w: 80, r: 8 }, { w: 80, r: 8 }] },
-              { id: 'copenhagen', name: 'Copenhagen Plank', sets: [{ w: 0, r: 25 }, { w: 0, r: 25 }, { w: 0, r: 25 }] },
-              { id: 'calf_raise', name: 'Bent-Knee Calf Raise (Seated/Soleus)', sets: [{ w: 30, r: 12 }, { w: 30, r: 12 }, { w: 30, r: 12 }] }
-            ]
-          }
-        ],
+        activeMeta: {},
+        knee24h: { level: '', note: '' },
+        workouts: [],
         jumps: [
-          { id: 'j_init_2', date: '22-12-2026', reach: 230, sj: 288, cmj: 295, approach: 312 },
-          { id: 'j_init_1', date: '22-11-2026', reach: 230, sj: 285, cmj: 291, approach: 307 }
+          { id: 'j_init_1', date: '22-12-2026', reach: 230, sj: 288, cmj: 295, approach: 312 }
         ]
       };
+    }
+
+    function isValidPayload(parsed) {
+      return parsed && Array.isArray(parsed.workouts) && Array.isArray(parsed.jumps);
     }
 
     function loadState() {
@@ -496,7 +426,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.workouts)) return parsed;
+          if (isValidPayload(parsed)) return parsed;
         }
       } catch (e) {}
       const init = createInitialData();
@@ -521,35 +451,29 @@
     let currentTab = 'workout';
     let editingJumpId = null;
     let pendingConfirmAction = null;
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function saveSyncMeta() {
-      try {
-        localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta));
-      } catch (e) {}
-    }
-
     let toastTimer = null;
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function saveSyncMeta() { try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch (e) {} }
+
     function showToast(msg, dotClass = 'bg-limePulse') {
       const toast = document.getElementById('toast');
-      const dot = document.getElementById('toast-dot');
-      const text = document.getElementById('toast-msg');
-      if (!toast || !dot || !text) return;
-      dot.className = `w-2 h-2 rounded-full flex-shrink-0 ${dotClass}`;
-      text.textContent = msg;
+      document.getElementById('toast-dot').className = `w-2 h-2 rounded-full flex-shrink-0 ${dotClass}`;
+      document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('opacity-0', 'pointer-events-none');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'pointer-events-none');
-      }, 2400);
+      toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2400);
     }
 
-    function copyTextToClipboard(text, successMsg = '已複製到剪貼簿！') {
+    function copyTextToClipboard(text, successMsg = '已複製') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -557,196 +481,8 @@
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, 'bg-limePulse');
-      } catch (err) {
-        showToast('複製失敗，請手動選取', 'bg-roseAlert');
-      }
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) { showToast('複製失敗', 'bg-roseAlert'); }
       document.body.removeChild(ta);
-    }
-
-    function renderSyncStatus() {
-      const url = loadGasUrl();
-      const pill = document.getElementById('header-sync-pill');
-      const dot = document.getElementById('header-sync-dot');
-      const text = document.getElementById('header-sync-text');
-      const badge = document.getElementById('settings-sync-badge');
-      const toggle = document.getElementById('autopush-toggle');
-
-      if (toggle) {
-        toggle.className = `w-12 h-7 rounded-full p-1 transition-colors duration-200 flex items-center tap-active ${syncMeta.autoPush ? 'bg-limePulse justify-end' : 'bg-white/15 justify-start'}`;
-      }
-
-      if (!url) {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
-        if (text) text.textContent = '未設定雲端';
-        if (pill) pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-bold border transition-all tap-active whitespace-nowrap bg-white/5 text-slate-300 border-white/10';
-        if (badge) {
-          badge.textContent = '未設定';
-          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-white/5 text-slate-400 border border-white/10 whitespace-nowrap';
-        }
-        return;
-      }
-
-      if (syncMeta.status === 'syncing') {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-skyAccent animate-pulse';
-        if (text) text.textContent = '同步中...';
-        if (badge) {
-          badge.textContent = '同步中';
-          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-skyAccent/15 text-skyAccent border border-skyAccent/30 whitespace-nowrap';
-        }
-      } else if (syncMeta.status === 'error') {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-roseAlert';
-        if (text) text.textContent = '同步失敗';
-        if (badge) {
-          badge.textContent = '失敗';
-          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-roseAlert/15 text-roseAlert border border-roseAlert/30 whitespace-nowrap';
-        }
-      } else {
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-limePulse';
-        if (text) text.textContent = syncMeta.lastSyncedAt ? '已同步' : '已連線';
-        if (badge) {
-          badge.textContent = syncMeta.lastSyncedAt ? formatDisplayDateTime(syncMeta.lastSyncedAt) : '已連線';
-          badge.className = 'text-[10px] font-bold px-2 py-1 rounded-full bg-limePulse/15 text-limePulse border border-limePulse/30 whitespace-nowrap';
-        }
-      }
-    }
-
-    async function pushToSheet(silent = false) {
-      const url = loadGasUrl();
-      if (!url) {
-        if (!silent) showToast('請先儲存 Apps Script 網址', 'bg-amberWarn');
-        return;
-      }
-      syncMeta.status = 'syncing';
-      renderSyncStatus();
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ data: state })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Upload failed');
-        syncMeta.status = 'ok';
-        syncMeta.lastSyncedAt = json.updatedAt || new Date().toISOString();
-        syncMeta.lastError = '';
-        saveSyncMeta();
-        renderSyncStatus();
-        if (!silent) showToast('已上傳到 Google Sheet！', 'bg-limePulse');
-      } catch (err) {
-        syncMeta.status = 'error';
-        syncMeta.lastError = err.message;
-        saveSyncMeta();
-        renderSyncStatus();
-        if (!silent) showToast('上傳失敗，請檢查網址或權限', 'bg-roseAlert');
-      }
-    }
-
-    async function pullFromSheet() {
-      const url = loadGasUrl();
-      if (!url) {
-        showToast('請先儲存 Apps Script 網址', 'bg-amberWarn');
-        return;
-      }
-      syncMeta.status = 'syncing';
-      renderSyncStatus();
-      try {
-        const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Pull failed');
-        if (json.data && Array.isArray(json.data.workouts)) {
-          state = json.data;
-          saveState();
-          renderAll();
-        }
-        syncMeta.status = 'ok';
-        syncMeta.lastSyncedAt = json.updatedAt || new Date().toISOString();
-        syncMeta.lastError = '';
-        saveSyncMeta();
-        renderSyncStatus();
-        showToast('已從 Google Sheet 拉取最新資料！', 'bg-skyAccent');
-      } catch (err) {
-        syncMeta.status = 'error';
-        syncMeta.lastError = err.message;
-        saveSyncMeta();
-        renderSyncStatus();
-        showToast('拉取失敗，請檢查網址或權限', 'bg-roseAlert');
-      }
-    }
-
-    function maybeAutoPush() {
-      if (syncMeta.autoPush && loadGasUrl()) {
-        pushToSheet(true);
-      }
-    }
-
-    // ==================== DOUBLE PROGRESSION ENGINE ====================
-    function getSuggestion(ex) {
-      let lastEx = null;
-      for (const w of state.workouts) {
-        const found = w.exercises.find(item => item.id === ex.id);
-        // Skip sessions where this exercise was marked as skipped so we keep the previous real weight/reps unchanged
-        if (found && !found.skipped && found.sets && found.sets.length > 0) {
-          lastEx = found;
-          break;
-        }
-      }
-
-      if (!lastEx) {
-        return {
-          weight: ex.defaultW,
-          reps: ex.minReps,
-          isLevelUp: false,
-          badge: `建議起點：${ex.defaultW > 0 ? ex.defaultW + ex.unit + ' × ' : ''}${ex.minReps}${ex.isTime ? 's' : '下'}`,
-          lastSummary: '首次訓練'
-        };
-      }
-
-      const lastW = Number(lastEx.sets[0].w) || 0;
-      const minDoneReps = Math.min(...lastEx.sets.map(s => Number(s.r) || 0));
-      const allHitMax = lastEx.sets.length >= ex.sets && lastEx.sets.every(s => (Number(s.r) || 0) >= ex.maxReps);
-
-      if (allHitMax && ex.inc > 0) {
-        const nextW = Math.round((lastW + ex.inc) * 100) / 100;
-        return {
-          weight: nextW,
-          reps: ex.minReps,
-          isLevelUp: true,
-          badge: `▲ 建議加重：${nextW}${ex.unit} × ${ex.minReps}${ex.isTime ? 's' : '下'}`,
-          lastSummary: `上次 ${lastW}${ex.unit} 滿組`
-        };
-      }
-
-      const nextR = Math.min(ex.maxReps, minDoneReps + (allHitMax ? 0 : 1));
-      return {
-        weight: lastW,
-        reps: nextR,
-        isLevelUp: false,
-        badge: `建議維持：${lastW > 0 ? lastW + ex.unit + ' × ' : ''}${nextR}${ex.isTime ? 's' : '下'}`,
-        lastSummary: `上次最低 ${minDoneReps}${ex.isTime ? 's' : '下'}`
-      };
-    }
-
-    function ensureActiveSets(day) {
-      if (!state.activeSets) state.activeSets = {};
-      if (!state.activeSets[day]) state.activeSets[day] = {};
-      if (!state.activeMeta) state.activeMeta = {};
-      if (!state.activeMeta[day]) state.activeMeta[day] = {};
-      PROGRAM[day].exercises.forEach(ex => {
-        if (!state.activeSets[day][ex.id] || state.activeSets[day][ex.id].length !== ex.sets) {
-          const sug = getSuggestion(ex);
-          state.activeSets[day][ex.id] = Array.from({ length: ex.sets }, () => ({
-            w: sug.weight,
-            r: sug.reps,
-            done: false
-          }));
-        }
-        if (!state.activeMeta[day][ex.id]) {
-          state.activeMeta[day][ex.id] = { skipped: false, reason: '' };
-        }
-      });
     }
 
     function escapeAttr(str) {
@@ -770,18 +506,150 @@
       pendingConfirmAction = null;
     }
 
-    // ==================== RENDER FUNCTIONS ====================
+    function renderSyncStatus() {
+      const url = loadGasUrl();
+      const dot = document.getElementById('header-sync-dot');
+      const text = document.getElementById('header-sync-text');
+      const badge = document.getElementById('settings-sync-badge');
+      const toggle = document.getElementById('autopush-toggle');
+      const errBox = document.getElementById('sync-error-box');
+      const lastSyncEl = document.getElementById('settings-last-sync');
+
+      if (lastSyncEl) lastSyncEl.textContent = formatSyncTimestamp(syncMeta.lastSyncedAt);
+
+      if (toggle) {
+        toggle.className = `w-12 h-7 rounded-full p-1 transition-colors flex items-center tap-active ${syncMeta.autoPush ? 'bg-limePulse justify-end' : 'bg-white/15 justify-start'}`;
+      }
+      if (errBox) {
+        if (syncMeta.status === 'error' && syncMeta.lastError) {
+          errBox.textContent = `同步錯誤：${syncMeta.lastError}`;
+          errBox.classList.remove('hidden');
+        } else {
+          errBox.classList.add('hidden');
+        }
+      }
+
+      if (!url) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+        text.textContent = '未設定雲端';
+        badge.textContent = '未設定';
+        return;
+      }
+      if (syncMeta.status === 'syncing') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-skyAccent animate-pulse';
+        text.textContent = '同步中';
+        badge.textContent = '同步中';
+      } else if (syncMeta.status === 'error') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-roseAlert';
+        text.textContent = '同步失敗';
+        badge.textContent = '失敗';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-limePulse';
+        text.textContent = '已連線';
+        badge.textContent = '已連線';
+      }
+    }
+
+    async function pushToSheet(silent = false) {
+      const url = loadGasUrl();
+      if (!url) { if (!silent) showToast('請先儲存 Apps Script 網址', 'bg-amberWarn'); return; }
+      syncMeta.status = 'syncing';
+      syncMeta.lastError = '';
+      renderSyncStatus();
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ data: state })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Upload failed');
+        syncMeta.status = 'ok';
+        syncMeta.lastSyncedAt = new Date().toISOString();
+        saveSyncMeta();
+        renderSyncStatus();
+        if (!silent) showToast('已上傳到 Google Sheet');
+      } catch (err) {
+        syncMeta.status = 'error';
+        syncMeta.lastError = err.message || 'Network error';
+        saveSyncMeta();
+        renderSyncStatus();
+        if (!silent) showToast('上傳失敗', 'bg-roseAlert');
+      }
+    }
+
+    async function pullFromSheet() {
+      const url = loadGasUrl();
+      if (!url) { showToast('請先儲存 Apps Script 網址', 'bg-amberWarn'); return; }
+      syncMeta.status = 'syncing';
+      syncMeta.lastError = '';
+      renderSyncStatus();
+      try {
+        const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+        const json = await res.json();
+        if (!json.ok || !isValidPayload(json.data)) throw new Error(json.error || 'Invalid sheet data');
+        state = json.data;
+        saveState();
+        renderAll();
+        syncMeta.status = 'ok';
+        syncMeta.lastSyncedAt = new Date().toISOString();
+        saveSyncMeta();
+        renderSyncStatus();
+        showToast('已拉取雲端資料', 'bg-skyAccent');
+      } catch (err) {
+        syncMeta.status = 'error';
+        syncMeta.lastError = err.message || 'Pull failed';
+        saveSyncMeta();
+        renderSyncStatus();
+        showToast('拉取失敗', 'bg-roseAlert');
+      }
+    }
+
+    function maybeAutoPush() { if (syncMeta.autoPush && loadGasUrl()) pushToSheet(true); }
+
+    function getSuggestion(ex) {
+      let lastEx = null;
+      for (const w of state.workouts) {
+        const found = w.exercises.find(item => item.id === ex.id);
+        if (found && !found.skipped && found.sets && found.sets.length > 0) { lastEx = found; break; }
+      }
+      if (!lastEx) {
+        return {
+          weight: ex.defaultW, reps: ex.minReps, isLevelUp: false,
+          badge: `起點：${ex.defaultW > 0 ? ex.defaultW + ex.unit + ' × ' : ''}${ex.minReps}${ex.isTime ? 's' : '下'}`,
+          lastSummary: '首次'
+        };
+      }
+      const lastW = Number(lastEx.sets[0].w) || 0;
+      const minDoneReps = Math.min(...lastEx.sets.map(s => Number(s.r) || 0));
+      const allHitMax = lastEx.sets.length >= ex.sets && lastEx.sets.every(s => (Number(s.r) || 0) >= ex.maxReps);
+      if (allHitMax && ex.inc > 0) {
+        const nextW = Math.round((lastW + ex.inc) * 100) / 100;
+        return { weight: nextW, reps: ex.minReps, isLevelUp: true, badge: `▲ 加重：${nextW}${ex.unit} × ${ex.minReps}`, lastSummary: `上次滿組` };
+      }
+      const nextR = Math.min(ex.maxReps, minDoneReps + (allHitMax ? 0 : 1));
+      return { weight: lastW, reps: nextR, isLevelUp: false, badge: `維持：${lastW > 0 ? lastW + ex.unit + ' × ' : ''}${nextR}`, lastSummary: `最低 ${minDoneReps}` };
+    }
+
+    function ensureActiveSets(day) {
+      if (!state.activeSets[day]) state.activeSets[day] = {};
+      if (!state.activeMeta[day]) state.activeMeta[day] = {};
+      PROGRAM[day].exercises.forEach(ex => {
+        if (!state.activeSets[day][ex.id] || state.activeSets[day][ex.id].length !== ex.sets) {
+          const sug = getSuggestion(ex);
+          state.activeSets[day][ex.id] = Array.from({ length: ex.sets }, () => ({ w: sug.weight, r: sug.reps, done: false }));
+        }
+        if (!state.activeMeta[day][ex.id]) state.activeMeta[day][ex.id] = { skipped: false, reason: '' };
+      });
+    }
+
     function switchTab(tab) {
       currentTab = tab;
       ['workout', 'jump', 'history', 'settings'].forEach(t => {
-        const el = document.getElementById(`tab-${t}`);
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById(`nav-${t}`);
-        if (el) el.classList.toggle('hidden', t !== tab);
-        if (nav) {
-          const isActive = t === tab;
-          const activeColor = (tab === 'workout' && state.currentDay === 'B') ? 'text-skyAccent' : 'text-limePulse';
-          nav.className = `flex flex-col items-center justify-center py-1.5 gap-1 tap-active ${isActive ? activeColor : 'text-slate-400'}`;
-        }
+        const activeColor = (tab === 'workout' && state.currentDay === 'B') ? 'text-skyAccent' : 'text-limePulse';
+        nav.className = `flex flex-col items-center justify-center py-1.5 gap-1 tap-active ${t === tab ? activeColor : 'text-slate-400'}`;
       });
       if (tab === 'workout') renderWorkoutTab();
       if (tab === 'jump') renderJumpTab();
@@ -791,28 +659,41 @@
 
     function renderWarmup() {
       const d = state.currentDay;
-      const list = document.getElementById('warmup-list');
-      const status = document.getElementById('warmup-status');
-      if (!state.warmupDone) state.warmupDone = { A: [], B: [] };
       const doneArr = state.warmupDone[d] || [];
       const warmups = PROGRAM[d].warmups;
       const count = warmups.filter((_, i) => doneArr[i]).length;
-      if (status) status.textContent = `已完成 ${count} / ${warmups.length} 項`;
-      if (list) {
-        list.innerHTML = warmups.map((item, idx) => {
-          const checked = !!doneArr[idx];
-          return `
-            <button type="button" data-action="toggle-warmup-item" data-idx="${idx}" class="w-full flex items-center gap-2.5 py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-left tap-active transition-all ${checked ? 'opacity-60' : ''}">
-              <span class="w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 ${checked ? 'bg-limePulse border-limePulse text-black' : 'border-white/20 text-transparent'}">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
-                </svg>
-              </span>
-              <span class="text-xs font-medium ${checked ? 'line-through text-slate-400' : 'text-slate-200'}">${item}</span>
-            </button>
-          `;
-        }).join('');
+      document.getElementById('warmup-status').textContent = `已完成 ${count} / ${warmups.length} 項`;
+      document.getElementById('warmup-list').innerHTML = warmups.map((item, idx) => {
+        const checked = !!doneArr[idx];
+        return `
+          <button type="button" data-action="toggle-warmup-item" data-idx="${idx}" class="w-full flex items-center gap-2.5 py-2.5 px-3 rounded-xl bg-white/5 text-left tap-active ${checked ? 'opacity-60' : ''}">
+            <span class="w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 ${checked ? 'bg-limePulse border-limePulse text-black' : 'border-white/20 text-transparent'}">✓</span>
+            <span class="text-xs font-medium ${checked ? 'line-through text-slate-400' : 'text-slate-200'}">${item}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderKnee24h() {
+      const k = state.knee24h || { level: '', note: '' };
+      const badge = document.getElementById('knee-24h-badge');
+      const noteInput = document.getElementById('knee-24h-note');
+      const map = {
+        none: { text: '無痛', cls: 'bg-limePulse/15 text-limePulse border-limePulse/30' },
+        mild: { text: '微腫/緊', cls: 'bg-amberWarn/15 text-amberWarn border-amberWarn/30' },
+        flare: { text: '腫痛↑', cls: 'bg-roseAlert/15 text-roseAlert border-roseAlert/30' }
+      };
+      if (badge) {
+        const info = map[k.level] || { text: '未標記', cls: 'bg-white/5 text-slate-400 border-white/10' };
+        badge.textContent = info.text;
+        badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full border ${info.cls}`;
       }
+      document.querySelectorAll('[data-knee-btn]').forEach(btn => {
+        const active = btn.dataset.kneeBtn === k.level;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-white/80', active);
+      });
+      if (noteInput && document.activeElement !== noteInput) noteInput.value = k.note || '';
     }
 
     function renderExercises() {
@@ -820,89 +701,60 @@
       const isA = d === 'A';
       const accentText = isA ? 'text-limePulse' : 'text-skyAccent';
       const accentBg = isA ? 'bg-limePulse' : 'bg-skyAccent';
-      const container = document.getElementById('exercises-container');
-      if (!container) return;
       let completedExCount = 0;
 
-      container.innerHTML = PROGRAM[d].exercises.map((ex, exIdx) => {
+      document.getElementById('exercises-container').innerHTML = PROGRAM[d].exercises.map((ex, exIdx) => {
         const sug = getSuggestion(ex);
         const sets = state.activeSets[d][ex.id];
-        const meta = (state.activeMeta && state.activeMeta[d] && state.activeMeta[d][ex.id]) || { skipped: false, reason: '' };
+        const meta = state.activeMeta[d][ex.id] || { skipped: false, reason: '' };
         const isSkipped = !!meta.skipped;
         const doneSets = sets.filter(s => s.done).length;
         const isAllDone = isSkipped || doneSets === ex.sets;
         if (isAllDone) completedExCount++;
-
-        const badgeClass = isSkipped
-          ? 'bg-roseAlert/10 text-roseAlert border-roseAlert/30'
-          : (sug.isLevelUp
-            ? 'bg-limePulse/15 text-limePulse border-limePulse/30'
-            : 'bg-amberWarn/10 text-amberWarn border-amberWarn/25');
-
         const stepW = ex.inc > 0 ? ex.inc : 2.5;
 
         return `
-          <div class="glass rounded-2xl p-3.5 transition-all ${isSkipped ? 'border-roseAlert/40 bg-roseAlert/5 opacity-80' : (isAllDone ? 'border-white/15 opacity-90' : '')}">
+          <div class="glass rounded-2xl p-3.5 ${isSkipped ? 'border-roseAlert/40 bg-roseAlert/5 opacity-85' : ''}">
             <div class="flex items-start justify-between gap-2 mb-2">
               <div class="min-w-0">
-                <div class="flex items-baseline gap-1.5">
-                  <span class="text-[11px] font-bold text-slate-500 flex-shrink-0">0${exIdx + 1}</span>
-                  <h3 class="text-[14px] font-extrabold tracking-tight ${isSkipped ? 'text-slate-400 line-through' : 'text-white'} leading-snug">${ex.name}</h3>
-                </div>
-                <div class="flex items-center gap-2 mt-1 flex-wrap">
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">${ex.tag}</span>
-                  <span class="text-[10px] text-slate-400 font-medium">${ex.sets}組 × ${ex.minReps}-${ex.maxReps}${ex.isTime ? 's' : '下'}</span>
+                <div class="text-[14px] font-extrabold leading-snug ${isSkipped ? 'line-through text-slate-400' : 'text-white'}">0${exIdx + 1}. ${ex.name}</div>
+                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">${ex.tag}</span>
+                  <span class="text-[10px] text-slate-400">${ex.sets}×${ex.minReps}-${ex.maxReps}${ex.isTime ? 's' : ''}</span>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 flex-shrink-0">
-                <button type="button" data-action="toggle-skip" data-ex="${ex.id}" title="做唔到 / 跳過" class="px-2 py-1 rounded-lg text-[11px] font-extrabold border transition-all tap-active flex items-center gap-1 ${isSkipped ? 'bg-roseAlert text-black border-roseAlert' : 'bg-white/5 text-slate-400 border-white/15 hover:text-roseAlert hover:border-roseAlert/40'}">
-                  <span>✕</span>
-                  <span>${isSkipped ? '已跳過' : '跳過'}</span>
-                </button>
-                <span class="text-[11px] font-bold ${isSkipped ? 'text-roseAlert' : (isAllDone ? accentText : 'text-slate-400')} whitespace-nowrap">${isSkipped ? '—' : `${doneSets}/${ex.sets}`}</span>
-              </div>
+              <button type="button" data-action="toggle-skip" data-ex="${ex.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border flex-shrink-0 tap-active ${isSkipped ? 'bg-roseAlert text-black border-roseAlert' : 'bg-white/5 text-slate-300 border-white/15'}">
+                ${isSkipped ? '已跳過' : '✕ 跳過'}
+              </button>
             </div>
 
-            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold mb-2.5 ${badgeClass}">
-              <span class="truncate">${isSkipped ? '✕ 已標記做唔到 (下次保留原建議)' : sug.badge}</span>
-              <span class="text-[10px] font-medium opacity-75 whitespace-nowrap">${sug.lastSummary}</span>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold mb-2.5 ${isSkipped ? 'bg-roseAlert/10 text-roseAlert border-roseAlert/30' : (sug.isLevelUp ? 'bg-limePulse/15 text-limePulse border-limePulse/30' : 'bg-amberWarn/10 text-amberWarn border-amberWarn/25')}">
+              <span class="truncate">${isSkipped ? '保留原建議' : sug.badge}</span>
+              <span class="text-[10px] opacity-80 whitespace-nowrap">${doneSets}/${ex.sets}</span>
             </div>
 
             ${isSkipped ? `
-              <div class="space-y-1.5 pt-0.5">
-                <label class="text-[10px] font-bold text-roseAlert/90 block">做唔到 / 跳過原因（會自動同步去紀錄同 Gemini 匯出）</label>
-                <input type="text" value="${escapeAttr(meta.reason)}" data-input="skip-reason" data-ex="${ex.id}" placeholder="例如：器材佔用、膝蓋唔舒服、唔夠時間..." class="w-full bg-black/50 border border-roseAlert/35 rounded-xl px-3 py-2 text-xs font-medium text-white placeholder:text-slate-500 focus:outline-none focus:border-roseAlert">
-              </div>
+              <input type="text" value="${escapeAttr(meta.reason)}" data-input="skip-reason" data-ex="${ex.id}" placeholder="填寫跳過原因（例：右膝痛、器材佔用）..." class="w-full bg-black/50 border border-roseAlert/35 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-roseAlert">
             ` : `
-              <div class="space-y-1.5">
+              <div class="space-y-2">
                 ${sets.map((s, sIdx) => `
                   <div class="flex items-center gap-1.5 ${s.done ? 'opacity-55' : ''}">
-                    <span class="w-5 text-[11px] font-bold text-slate-500 text-center flex-shrink-0">${sIdx + 1}</span>
-
+                    <span class="w-5 text-[11px] font-bold text-slate-500 text-center">${sIdx + 1}</span>
                     ${ex.isTime ? `
-                      <div class="flex-1 bg-white/5 rounded-xl px-2.5 py-2 text-[11px] text-slate-400 font-medium">
-                        每邊秒數 (s)
-                      </div>
+                      <div class="flex-1 bg-white/5 rounded-xl px-3 py-2.5 text-[11px] text-slate-400">每邊秒數 (s)</div>
                     ` : `
                       <div class="flex-1 flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden">
-                        <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" data-delta="-${stepW}" class="px-2.5 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">−</button>
+                        <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" data-delta="-${stepW}" class="px-3 py-2.5 text-slate-300 font-bold text-sm tap-active">−</button>
                         <input type="number" step="0.25" value="${s.w}" data-input="set-val" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" class="w-full bg-transparent text-center text-sm font-bold text-white focus:outline-none">
-                        <span class="text-[10px] text-slate-500 pr-0.5">${ex.unit}</span>
-                        <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" data-delta="${stepW}" class="px-2.5 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">＋</button>
+                        <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="w" data-delta="${stepW}" class="px-3 py-2.5 text-slate-300 font-bold text-sm tap-active">＋</button>
                       </div>
                     `}
-
-                    <div class="w-24 flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden flex-shrink-0">
-                      <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" data-delta="-1" class="px-2 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">−</button>
+                    <div class="w-28 flex items-center bg-white/5 border border-white/10 rounded-xl overflow-hidden flex-shrink-0">
+                      <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" data-delta="-1" class="px-2.5 py-2.5 text-slate-300 font-bold text-sm tap-active">−</button>
                       <input type="number" value="${s.r}" data-input="set-val" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" class="w-full bg-transparent text-center text-sm font-bold text-white focus:outline-none">
-                      <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" data-delta="1" class="px-2 py-2 text-slate-400 hover:text-white font-bold text-sm tap-active">＋</button>
+                      <button type="button" data-action="adj-set" data-ex="${ex.id}" data-sidx="${sIdx}" data-field="r" data-delta="1" class="px-2.5 py-2.5 text-slate-300 font-bold text-sm tap-active">＋</button>
                     </div>
-
-                    <button type="button" data-action="toggle-set" data-ex="${ex.id}" data-sidx="${sIdx}" class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border transition-all tap-active ${s.done ? `${accentBg} border-transparent text-black` : 'bg-white/5 border-white/15 text-slate-400'}">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
-                      </svg>
-                    </button>
+                    <button type="button" data-action="toggle-set" data-ex="${ex.id}" data-sidx="${sIdx}" class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 border tap-active ${s.done ? `${accentBg} border-transparent text-black font-extrabold` : 'bg-white/5 border-white/15 text-slate-400'}">✓</button>
                   </div>
                 `).join('')}
               </div>
@@ -911,149 +763,110 @@
         `;
       }).join('');
 
-      document.getElementById('workout-progress-text').textContent = `${completedExCount} / 6 完成`;
-      document.getElementById('workout-progress-text').className = `text-xs font-bold ${isA ? 'text-limePulse' : 'text-skyAccent'}`;
+      const prog = document.getElementById('workout-progress-text');
+      prog.textContent = `${completedExCount} / 6 完成`;
+      prog.className = `text-xs font-bold ${accentText}`;
     }
 
     function renderWorkoutTab() {
       const d = state.currentDay;
       const isA = d === 'A';
-      document.getElementById('btn-day-A').className = `py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active ${isA ? 'bg-limePulse text-black shadow-md' : 'text-slate-400 hover:text-white'}`;
-      document.getElementById('btn-day-B').className = `py-2.5 rounded-xl text-sm font-bold transition-all duration-200 tap-active ${!isA ? 'bg-skyAccent text-black shadow-md' : 'text-slate-400 hover:text-white'}`;
-
-      document.getElementById('btn-finish').className = `w-full py-4 rounded-2xl font-extrabold text-base text-black transition-all shadow-lg tap-active flex items-center justify-center gap-2 ${isA ? 'bg-limePulse shadow-limePulse/20' : 'bg-skyAccent shadow-skyAccent/20'}`;
-
-      if (currentTab === 'workout') {
-        document.getElementById('nav-workout').className = `flex flex-col items-center justify-center py-1.5 gap-1 ${isA ? 'text-limePulse' : 'text-skyAccent'} tap-active`;
-      }
-
+      const badge = document.getElementById('header-day-badge');
+      badge.textContent = isA ? 'DAY A' : 'DAY B';
+      badge.className = `text-[10px] font-extrabold px-2 py-0.5 rounded-full border ${isA ? 'bg-limePulse/15 text-limePulse border-limePulse/30' : 'bg-skyAccent/15 text-skyAccent border-skyAccent/30'}`;
+      document.getElementById('btn-day-A').className = `py-3 rounded-xl text-sm font-bold tap-active ${isA ? 'bg-limePulse text-black' : 'text-slate-400'}`;
+      document.getElementById('btn-day-B').className = `py-3 rounded-xl text-sm font-bold tap-active ${!isA ? 'bg-skyAccent text-black' : 'text-slate-400'}`;
+      document.getElementById('btn-finish').className = `w-full py-4 rounded-2xl font-extrabold text-base text-black tap-active flex items-center justify-center gap-2 shadow-lg ${isA ? 'bg-limePulse shadow-limePulse/20' : 'bg-skyAccent shadow-skyAccent/20'}`;
+      if (currentTab === 'workout') document.getElementById('nav-workout').className = `flex flex-col items-center justify-center py-1.5 gap-1 tap-active ${isA ? 'text-limePulse' : 'text-skyAccent'}`;
       ensureActiveSets(d);
       renderWarmup();
       renderExercises();
+      renderKnee24h();
     }
 
     function renderJumpTab() {
       const grid = document.getElementById('jump-metrics-grid');
       const diag = document.getElementById('diagnostic-card');
-      const chartCard = document.getElementById('jump-chart-card');
+      const chart = document.getElementById('jump-chart-card');
       const list = document.getElementById('jump-history-list');
 
       if (!state.jumps.length) {
         grid.innerHTML = '';
-        diag.innerHTML = '<div class="text-sm text-slate-400">未有摸高紀錄，請先新增數據。</div>';
-        chartCard.innerHTML = '';
+        diag.innerHTML = '<div class="text-xs text-slate-400">未有摸高紀錄。</div>';
+        chart.innerHTML = '';
         list.innerHTML = '';
         return;
       }
 
       const cur = state.jumps[0];
-      const prev = state.jumps[1] || null;
-      const pbSJ = Math.max(...state.jumps.map(j => j.sj));
-      const pbCMJ = Math.max(...state.jumps.map(j => j.cmj));
-      const pbApp = Math.max(...state.jumps.map(j => j.approach));
-
       const netSJ = cur.sj - cur.reach;
       const netCMJ = cur.cmj - cur.reach;
       const netApp = cur.approach - cur.reach;
       const eur = netSJ > 0 ? (netCMJ / netSJ) : 0;
-      const appGain = netApp - netCMJ;
 
-      const card = (label, val, sub, isPB) => `
-        <div class="glass rounded-2xl p-3.5 relative">
-          ${isPB ? '<span class="absolute top-2.5 right-2.5 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-limePulse/20 text-limePulse">PB</span>' : ''}
-          <div class="text-[11px] font-semibold text-slate-400">${label}</div>
-          <div class="text-2xl font-extrabold tracking-tight mt-0.5">${val}<span class="text-xs font-semibold text-slate-500 ml-0.5">cm</span></div>
-          <div class="text-[11px] text-slate-400 font-medium mt-0.5">${sub}</div>
+      const metric = (label, val, sub) => `
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">${label}</div>
+          <div class="text-2xl font-extrabold mt-0.5">${val}<span class="text-xs text-slate-500 ml-0.5">cm</span></div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${sub}</div>
         </div>
       `;
-
       grid.innerHTML =
-        card('站立摸高 (Reach)', cur.reach, `日期: ${cur.date}`, false) +
-        card('蹲跳 (SJ)', cur.sj, `淨跳: ${netSJ.toFixed(1)} cm`, cur.sj === pbSJ && state.jumps.length > 1) +
-        card('反向跳 (CMJ)', cur.cmj, `淨跳: ${netCMJ.toFixed(1)} cm`, cur.cmj === pbCMJ && state.jumps.length > 1) +
-        card('助跑跳 (Approach)', cur.approach, `淨跳: ${netApp.toFixed(1)} cm`, cur.approach === pbApp && state.jumps.length > 1);
+        metric('站立摸高', cur.reach, cur.date) +
+        metric('SJ 摸高', cur.sj, `淨跳 ${netSJ.toFixed(1)}`) +
+        metric('CMJ 摸高', cur.cmj, `淨跳 ${netCMJ.toFixed(1)}`) +
+        metric('助跑摸高', cur.approach, `淨跳 ${netApp.toFixed(1)}`);
 
-      let statusTitle = '比例平衡';
-      let statusColor = 'text-limePulse border-limePulse/25 bg-limePulse/10';
-      let advice = '目前最大肌力同彈性轉換理想，按現有課表持續漸進超負荷。';
-
-      if (eur < 1.05) {
-        statusTitle = '反應力量偏弱';
-        statusColor = 'text-amberWarn border-amberWarn/25 bg-amberWarn/10';
-        advice = 'EUR < 1.05：建議喺 Day A 提高 Depth Jump 同 Pogo Jumps 質素與比例，縮短起跳觸地時間。';
-      } else if (eur > 1.15) {
-        statusTitle = '絕對肌力空間大';
-        statusColor = 'text-skyAccent border-skyAccent/25 bg-skyAccent/10';
-        advice = 'EUR > 1.15：彈性唔錯但底層肌力未夠，建議專注推高 Barbell Back Squat 同 RDL 嘅重量。';
-      } else if (prev && cur.cmj > prev.cmj && cur.approach <= prev.approach) {
-        statusTitle = '助跑轉換停滯';
-        statusColor = 'text-amberWarn border-amberWarn/25 bg-amberWarn/10';
-        advice = 'CMJ 有進步但助跑跳停滯：請檢查助跑最後兩步煞車轉換 (penultimate step) 同 Hang Clean 拉起速度。';
-      }
-
-      const deltaText = prev
-        ? `<div class="text-[11px] text-slate-400">對比上次助跑：<b class="text-white">${cur.approach - prev.approach >= 0 ? '+' : ''}${(cur.approach - prev.approach).toFixed(1)} cm</b></div>`
-        : '';
-
+      const eurNote = eur < 1.05 ? '偏肌力主導（EUR < 1.05），現階段先護右膝、控深度。' : (eur > 1.15 ? '彈性空間大，可循序累積肌力。' : '比例平衡，維持漸進。');
       diag.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-sm font-extrabold">智能檢視與課表建議</div>
-          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${statusColor} whitespace-nowrap">${statusTitle}</span>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-extrabold">EUR 診斷</span>
+          <span class="text-xs font-extrabold text-limePulse">${eur.toFixed(2)}</span>
         </div>
-        <div class="text-xs text-slate-300 leading-relaxed">${advice}</div>
-        <div class="flex items-center justify-between pt-2 border-t border-white/5 text-[11px]">
-          <div class="text-slate-400">EUR (CMJ÷SJ): <b class="text-white">${eur.toFixed(2)}</b></div>
-          <div class="text-slate-400">助跑轉化: <b class="text-limePulse">+${appGain.toFixed(1)} cm</b></div>
+        <p class="text-xs text-slate-300 leading-relaxed">${eurNote}</p>
+      `;
+
+      const recent = state.jumps.slice(0, 5).reverse();
+      const maxVal = Math.max(...recent.map(r => r.approach), 1);
+      chart.innerHTML = `
+        <div class="text-xs font-bold text-slate-400">近期助跑 / CMJ 趨勢</div>
+        <div class="space-y-2">
+          ${recent.map(r => `
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-slate-400"><span>${r.date}</span><span>CMJ ${r.cmj} / 助跑 ${r.approach}</span></div>
+              <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full bg-limePulse rounded-full" style="width:${Math.min(100, Math.round((r.approach / maxVal) * 100))}%"></div>
+              </div>
+            </div>
+          `).join('')}
         </div>
-        ${deltaText}
       `;
 
       list.innerHTML = state.jumps.map(j => {
         if (editingJumpId === j.id) {
           return `
-            <div class="glass rounded-xl p-3 border border-skyAccent/40 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-skyAccent">編輯摸高紀錄</span>
-                <button type="button" data-action="cancel-edit-jump" class="text-[11px] font-bold text-slate-400 tap-active">取消</button>
-              </div>
-              <div>
-                <label class="text-[10px] text-slate-400 font-semibold block mb-1">日期 (DD-MM-YYYY)</label>
-                <input type="text" id="edit-j-date" value="${escapeAttr(j.date)}" class="w-full bg-white/5 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-skyAccent">
+            <div class="glass rounded-xl p-3 border border-skyAccent/40 space-y-2">
+              <input type="text" id="edit-j-date" value="${escapeAttr(j.date)}" class="w-full bg-white/5 border border-white/15 rounded-lg px-2.5 py-2 text-xs font-bold">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" step="0.5" id="edit-j-reach" value="${j.reach}" class="bg-white/5 border border-white/15 rounded-lg px-2.5 py-2 text-xs font-bold">
+                <input type="number" step="0.5" id="edit-j-sj" value="${j.sj}" class="bg-white/5 border border-white/15 rounded-lg px-2.5 py-2 text-xs font-bold">
+                <input type="number" step="0.5" id="edit-j-cmj" value="${j.cmj}" class="bg-white/5 border border-white/15 rounded-lg px-2.5 py-2 text-xs font-bold">
+                <input type="number" step="0.5" id="edit-j-approach" value="${j.approach}" class="bg-white/5 border border-white/15 rounded-lg px-2.5 py-2 text-xs font-bold">
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="text-[10px] text-slate-400 font-semibold block mb-1">Reach (cm)</label>
-                  <input type="number" step="0.5" id="edit-j-reach" value="${j.reach}" class="w-full bg-white/5 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-skyAccent">
-                </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 font-semibold block mb-1">SJ (cm)</label>
-                  <input type="number" step="0.5" id="edit-j-sj" value="${j.sj}" class="w-full bg-white/5 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-skyAccent">
-                </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 font-semibold block mb-1">CMJ (cm)</label>
-                  <input type="number" step="0.5" id="edit-j-cmj" value="${j.cmj}" class="w-full bg-white/5 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-skyAccent">
-                </div>
-                <div>
-                  <label class="text-[10px] text-slate-400 font-semibold block mb-1">Approach (cm)</label>
-                  <input type="number" step="0.5" id="edit-j-approach" value="${j.approach}" class="w-full bg-white/5 border border-white/15 rounded-lg px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:border-skyAccent">
-                </div>
+                <button type="button" data-action="cancel-edit-jump" class="py-2 rounded-lg bg-white/10 text-xs font-bold tap-active">取消</button>
+                <button type="button" data-action="save-edit-jump" data-id="${j.id}" class="py-2 rounded-lg bg-skyAccent text-black text-xs font-extrabold tap-active">儲存</button>
               </div>
-              <button type="button" data-action="save-edit-jump" data-id="${j.id}" class="w-full py-2 rounded-lg bg-skyAccent text-black text-xs font-extrabold tap-active">儲存修改</button>
             </div>
           `;
         }
         return `
           <div class="glass rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
+            <div>
               <div class="font-bold text-slate-200">${j.date}</div>
-              <div class="flex items-center gap-2 font-semibold text-slate-400 mt-0.5 flex-wrap">
-                <span>R <b class="text-slate-200">${j.reach}</b></span>
-                <span>SJ <b class="text-white">${j.sj}</b></span>
-                <span>CMJ <b class="text-skyAccent">${j.cmj}</b></span>
-                <span>助跑 <b class="text-limePulse">${j.approach}</b></span>
-              </div>
+              <div class="text-slate-400 mt-0.5">R ${j.reach} · SJ ${j.sj} · CMJ <b class="text-skyAccent">${j.cmj}</b> · 助跑 <b class="text-limePulse">${j.approach}</b></div>
             </div>
-            <div class="flex items-center gap-1.5 flex-shrink-0">
+            <div class="flex gap-1.5 flex-shrink-0">
               <button type="button" data-action="edit-jump" data-id="${j.id}" class="px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] font-bold text-skyAccent tap-active">編輯</button>
               <button type="button" data-action="delete-jump" data-id="${j.id}" class="px-2.5 py-1.5 rounded-lg bg-roseAlert/10 border border-roseAlert/25 text-[11px] font-bold text-roseAlert tap-active">刪除</button>
             </div>
@@ -1065,25 +878,25 @@
     function renderHistoryTab() {
       const container = document.getElementById('workout-history-list');
       if (!state.workouts.length) {
-        container.innerHTML = '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">未有過往訓練紀錄</div>';
+        container.innerHTML = '<div class="glass rounded-2xl p-4 text-xs text-slate-400 text-center">未有訓練紀錄</div>';
         return;
       }
-
       container.innerHTML = state.workouts.map((w, idx) => {
         const isA = w.day === 'A';
-        const totalVol = w.exercises.reduce((sum, ex) => {
-          if (ex.skipped) return sum;
-          return sum + ex.sets.reduce((s2, st) => s2 + (Number(st.w) || 0) * (Number(st.r) || 0), 0);
-        }, 0);
-        const skippedCount = w.exercises.filter(ex => ex.skipped).length;
+        const kneeBadge = w.knee24h && w.knee24h.level
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-amberWarn">${w.knee24h.level === 'none' ? '無痛' : w.knee24h.level === 'mild' ? '微腫/緊' : '腫痛↑'}</span>`
+          : '';
         return `
           <div class="glass rounded-2xl overflow-hidden">
             <button type="button" data-action="toggle-hist" data-idx="${idx}" class="w-full px-4 py-3 flex items-center justify-between tap-active">
               <div class="flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold ${isA ? 'bg-limePulse/15 text-limePulse' : 'bg-skyAccent/15 text-skyAccent'}">${w.day}</span>
                 <div class="text-left">
-                  <div class="text-sm font-bold">${w.date}・Day ${w.day}</div>
-                  <div class="text-[11px] text-slate-400">${w.exercises.length} 動作${skippedCount ? ` (${skippedCount} 跳過)` : ''}・總量 ${Math.round(totalVol)} kg</div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-bold">${w.date}・Day ${w.day}</span>
+                    ${kneeBadge}
+                  </div>
+                  <div class="text-[11px] text-slate-400">${w.exercises.filter(e => e.skipped).length} 項跳過${w.knee24h && w.knee24h.note ? ` · ${escapeAttr(w.knee24h.note)}` : ''}</div>
                 </div>
               </div>
               <span class="text-xs text-slate-500">展開</span>
@@ -1091,8 +904,8 @@
             <div id="hist-${idx}" class="hidden px-4 pb-3.5 pt-2 border-t border-white/5 space-y-1.5">
               ${w.exercises.map(ex => `
                 <div class="flex items-start justify-between gap-2 text-[11px]">
-                  <span class="${ex.skipped ? 'text-roseAlert font-semibold' : 'text-slate-300 font-medium'}">${ex.skipped ? `✕ ${ex.name}` : ex.name}</span>
-                  <span class="${ex.skipped ? 'text-roseAlert/85' : 'text-slate-400'} font-semibold text-right">${ex.skipped ? `[做唔到] ${ex.reason || '未填原因'}` : ex.sets.map(s => s.w > 0 ? `${s.w}×${s.r}` : `${s.r}`).join(' | ')}</span>
+                  <span class="${ex.skipped ? 'text-roseAlert font-semibold' : 'text-slate-300'}">${ex.name}</span>
+                  <span class="${ex.skipped ? 'text-roseAlert' : 'text-slate-400'} text-right">${ex.skipped ? `跳過：${ex.reason || '未填'}` : ex.sets.map(s => s.w > 0 ? `${s.w}×${s.r}` : `${s.r}`).join(' | ')}</span>
                 </div>
               `).join('')}
             </div>
@@ -1103,92 +916,58 @@
 
     function renderSettingsTab() {
       const input = document.getElementById('gas-url-input');
-      if (input && document.activeElement !== input) {
-        input.value = loadGasUrl();
-      }
+      if (input && document.activeElement !== input) input.value = loadGasUrl();
       renderSyncStatus();
     }
 
-    // ==================== EVENT DELEGATION ====================
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
 
-      if (action === 'switch-tab') {
-        switchTab(btn.dataset.tab);
-      } else if (action === 'goto-settings') {
-        switchTab('settings');
-      } else if (action === 'switch-day') {
-        state.currentDay = btn.dataset.day;
-        saveState();
-        renderWorkoutTab();
-      } else if (action === 'toggle-warmup') {
-        document.getElementById('warmup-list').classList.toggle('hidden');
-        document.getElementById('warmup-chevron').classList.toggle('rotate-180');
-      } else if (action === 'toggle-warmup-item') {
+      if (action === 'switch-tab') switchTab(btn.dataset.tab);
+      else if (action === 'goto-settings') switchTab('settings');
+      else if (action === 'switch-day') { state.currentDay = btn.dataset.day; saveState(); renderWorkoutTab(); }
+      else if (action === 'toggle-warmup') { document.getElementById('warmup-list').classList.toggle('hidden'); document.getElementById('warmup-chevron').classList.toggle('rotate-180'); }
+      else if (action === 'toggle-warmup-item') {
         const idx = Number(btn.dataset.idx);
-        const d = state.currentDay;
-        if (!state.warmupDone) state.warmupDone = { A: [], B: [] };
-        state.warmupDone[d][idx] = !state.warmupDone[d][idx];
-        saveState();
-        renderWarmup();
+        state.warmupDone[state.currentDay][idx] = !state.warmupDone[state.currentDay][idx];
+        saveState(); renderWarmup();
+      } else if (action === 'set-knee-24h') {
+        const lvl = btn.dataset.level;
+        const cur = state.knee24h || { level: '', note: '' };
+        state.knee24h = { level: cur.level === lvl ? '' : lvl, note: cur.note || '' };
+        saveState(); renderKnee24h();
       } else if (action === 'adj-set') {
         const { ex, sidx, field, delta } = btn.dataset;
-        const d = state.currentDay;
-        const cur = Number(state.activeSets[d][ex][Number(sidx)][field]) || 0;
-        const next = Math.max(0, Math.round((cur + Number(delta)) * 100) / 100);
-        state.activeSets[d][ex][Number(sidx)][field] = next;
-        saveState();
-        renderExercises();
+        const cur = Number(state.activeSets[state.currentDay][ex][Number(sidx)][field]) || 0;
+        state.activeSets[state.currentDay][ex][Number(sidx)][field] = Math.max(0, Math.round((cur + Number(delta)) * 100) / 100);
+        saveState(); renderExercises();
       } else if (action === 'toggle-set') {
         const { ex, sidx } = btn.dataset;
-        const d = state.currentDay;
-        state.activeSets[d][ex][Number(sidx)].done = !state.activeSets[d][ex][Number(sidx)].done;
-        saveState();
-        renderExercises();
+        const s = state.activeSets[state.currentDay][ex][Number(sidx)];
+        s.done = !s.done;
+        saveState(); renderExercises();
       } else if (action === 'toggle-skip') {
         const exId = btn.dataset.ex;
-        const d = state.currentDay;
-        if (!state.activeMeta) state.activeMeta = {};
-        if (!state.activeMeta[d]) state.activeMeta[d] = {};
-        if (!state.activeMeta[d][exId]) state.activeMeta[d][exId] = { skipped: false, reason: '' };
-        state.activeMeta[d][exId].skipped = !state.activeMeta[d][exId].skipped;
-        saveState();
-        renderExercises();
+        const m = state.activeMeta[state.currentDay][exId];
+        m.skipped = !m.skipped;
+        saveState(); renderExercises();
       } else if (action === 'finish-workout') {
         const d = state.currentDay;
-        const loggedExercises = PROGRAM[d].exercises.map(ex => {
-          const meta = (state.activeMeta && state.activeMeta[d] && state.activeMeta[d][ex.id]) || { skipped: false, reason: '' };
-          if (meta.skipped) {
-            return {
-              id: ex.id,
-              name: ex.name,
-              skipped: true,
-              reason: (meta.reason || '').trim(),
-              sets: []
-            };
-          }
-          return {
-            id: ex.id,
-            name: ex.name,
-            skipped: false,
-            reason: '',
-            sets: state.activeSets[d][ex.id].map(s => ({ w: Number(s.w) || 0, r: Number(s.r) || 0 }))
-          };
+        const logged = PROGRAM[d].exercises.map(ex => {
+          const m = state.activeMeta[d][ex.id] || { skipped: false, reason: '' };
+          if (m.skipped) return { id: ex.id, name: ex.name, skipped: true, reason: (m.reason || '').trim(), sets: [] };
+          return { id: ex.id, name: ex.name, skipped: false, reason: '', sets: state.activeSets[d][ex.id].map(s => ({ w: Number(s.w) || 0, r: Number(s.r) || 0 })) };
         });
-        state.workouts.unshift({
-          id: 'w_' + Date.now(),
-          date: getTodayDDMMYYYY(),
-          day: d,
-          exercises: loggedExercises
-        });
+        const kneeSnapshot = { ...(state.knee24h || { level: '', note: '' }) };
+        state.workouts.unshift({ id: 'w_' + Date.now(), date: getTodayDDMMYYYY(), day: d, knee24h: kneeSnapshot, exercises: logged });
         state.warmupDone[d] = [false, false, false, false, false];
+        state.knee24h = { level: '', note: '' };
         delete state.activeSets[d];
-        if (state.activeMeta) delete state.activeMeta[d];
-        saveState();
-        renderWorkoutTab();
-        showToast(`已儲存 Day ${d} 並更新下次建議！`, d === 'A' ? 'bg-limePulse' : 'bg-skyAccent');
+        delete state.activeMeta[d];
+        saveState(); renderWorkoutTab();
+        showToast(`已儲存 Day ${d}`);
         maybeAutoPush();
       } else if (action === 'toggle-jump-form') {
         const form = document.getElementById('jump-form');
@@ -1196,215 +975,129 @@
         if (dateInput && !dateInput.value) dateInput.value = getTodayDDMMYYYY();
         form.classList.toggle('hidden');
         document.getElementById('jump-form-chevron').classList.toggle('rotate-180');
-      } else if (action === 'toggle-hist') {
-        document.getElementById(`hist-${btn.dataset.idx}`).classList.toggle('hidden');
-      } else if (action === 'edit-jump') {
-        editingJumpId = btn.dataset.id;
-        renderJumpTab();
-      } else if (action === 'cancel-edit-jump') {
-        editingJumpId = null;
-        renderJumpTab();
-      } else if (action === 'save-edit-jump') {
-        const id = btn.dataset.id;
-        const target = state.jumps.find(item => item.id === id);
+      } else if (action === 'toggle-hist') document.getElementById(`hist-${btn.dataset.idx}`).classList.toggle('hidden');
+      else if (action === 'edit-jump') { editingJumpId = btn.dataset.id; renderJumpTab(); }
+      else if (action === 'cancel-edit-jump') { editingJumpId = null; renderJumpTab(); }
+      else if (action === 'save-edit-jump') {
+        const target = state.jumps.find(item => item.id === btn.dataset.id);
         if (target) {
           target.date = document.getElementById('edit-j-date').value.trim() || target.date;
           target.reach = Number(document.getElementById('edit-j-reach').value) || 0;
           target.sj = Number(document.getElementById('edit-j-sj').value) || 0;
           target.cmj = Number(document.getElementById('edit-j-cmj').value) || 0;
           target.approach = Number(document.getElementById('edit-j-approach').value) || 0;
-          saveState();
-          maybeAutoPush();
-          showToast('已更新摸高紀錄並重新計算診斷！', 'bg-skyAccent');
+          saveState(); maybeAutoPush(); showToast('已更新摸高', 'bg-skyAccent');
         }
-        editingJumpId = null;
-        renderJumpTab();
+        editingJumpId = null; renderJumpTab();
       } else if (action === 'delete-jump') {
         const id = btn.dataset.id;
-        openConfirmModal('刪除摸高紀錄？', '呢項測試數據將會被永久移除，並重新計算 EUR 同趨勢圖。', '確認刪除', () => {
+        openConfirmModal('刪除摸高紀錄？', '刪除後會重新計算 EUR。', '確認刪除', () => {
           state.jumps = state.jumps.filter(item => item.id !== id);
           if (editingJumpId === id) editingJumpId = null;
-          saveState();
-          renderJumpTab();
-          maybeAutoPush();
-          showToast('已刪除該筆摸高紀錄', 'bg-amberWarn');
+          saveState(); renderJumpTab(); maybeAutoPush(); showToast('已刪除', 'bg-amberWarn');
         });
       } else if (action === 'copy-gemini-review') {
         const w = state.workouts[0];
         const j = state.jumps[0];
-        if (!w) return showToast('未有可匯出嘅訓練紀錄', 'bg-amberWarn');
-
-        let prompt = `請幫我以排球體能教練角度檢視我最新一次嘅 Gym 訓練數據：\n\n`;
-        prompt += `【訓練資料】\n`;
-        prompt += `日期：${w.date}\n課表：Day ${w.day} (${w.day === 'A' ? '下身彈跳' : '上身爆發'})\n\n`;
-        w.exercises.forEach((ex, i) => {
-          if (ex.skipped) {
-            prompt += `${i + 1}. ${ex.name}：[✕ 做唔到] 原因：${ex.reason || '未填寫'}\n`;
-          } else {
-            const setStr = ex.sets.map(s => s.w > 0 ? `${s.w}kg×${s.r}` : `${s.r}`).join(' / ');
-            prompt += `${i + 1}. ${ex.name}：${setStr}\n`;
-          }
-        });
-
-        prompt += `\n【最新摸高數據】\n`;
-        if (j) {
-          const netSJ = j.sj - j.reach;
-          const netCMJ = j.cmj - j.reach;
-          const eur = netSJ > 0 ? (netCMJ / netSJ).toFixed(2) : 'N/A';
-          prompt += `日期：${j.date}\n`;
-          prompt += `站立摸高 (Standing Reach)：${j.reach} cm\n`;
-          prompt += `蹲跳 (SJ)：${j.sj} cm (淨跳 ${netSJ.toFixed(1)} cm)\n`;
-          prompt += `反向跳 (CMJ)：${j.cmj} cm (淨跳 ${netCMJ.toFixed(1)} cm)\n`;
-          prompt += `助跑跳 (Approach Jump)：${j.approach} cm (淨跳 ${(j.approach - j.reach).toFixed(1)} cm)\n`;
-          prompt += `EUR (CMJ ÷ SJ)：${eur}\n`;
-        } else {
-          prompt += `暫未有摸高紀錄。\n`;
+        if (!w) return showToast('未有訓練紀錄', 'bg-amberWarn');
+        let txt = `請以排球體能教練角度檢視最新訓練（背景：EUR ≈ 1.05，右膝 2–4 週控制痛點）：\n日期：${w.date} / Day ${w.day}\n`;
+        if (w.knee24h && (w.knee24h.level || w.knee24h.note)) {
+          txt += `右膝 24h 註記：${w.knee24h.level || '未標記'}${w.knee24h.note ? `（${w.knee24h.note}）` : ''}\n`;
         }
-
-        prompt += `\n【想問 Gemini】\n`;
-        prompt += `1. 根據今次完成度同「做唔到」嘅原因，我目前嘅疲勞度同恢復狀況如何？\n`;
-        prompt += `2. 有冇邊個動作需要減量、換替代動作，或者喺下次課表調整重量/組數？\n`;
-        prompt += `3. 結合最新摸高數據同 EUR，接下來 2-4 星期應唔應該調整 Day A / Day B 重點？`;
-
-        copyTextToClipboard(prompt, '已複製給 Gemini 檢視！可直接貼上提問');
+        w.exercises.forEach((ex, i) => {
+          txt += ex.skipped ? `${i + 1}. ${ex.name}：[✕ 跳過] ${ex.reason || '未填'}\n` : `${i + 1}. ${ex.name}：${ex.sets.map(s => s.w > 0 ? `${s.w}kg×${s.r}` : `${s.r}`).join(' / ')}\n`;
+        });
+        if (j) {
+          const eur = (j.sj - j.reach) > 0 ? ((j.cmj - j.reach) / (j.sj - j.reach)).toFixed(2) : 'N/A';
+          txt += `\n摸高 (${j.date})：Reach ${j.reach} / SJ ${j.sj} / CMJ ${j.cmj} / 助跑 ${j.approach} / EUR ${eur}`;
+        }
+        copyTextToClipboard(txt, '已複製給 Gemini');
       } else if (action === 'copy-latest-workout') {
         const w = state.workouts[0];
-        if (!w) return showToast('未有可複製嘅訓練紀錄', 'bg-amberWarn');
-        let txt = `VolleyPower Log - ${w.date} (Day ${w.day})\n`;
-        w.exercises.forEach(ex => {
-          if (ex.skipped) {
-            txt += `• ${ex.name}: [✕ 做唔到] 原因：${ex.reason || '未填寫'}\n`;
-          } else {
-            txt += `• ${ex.name}: ${ex.sets.map(s => s.w > 0 ? `${s.w}kg×${s.r}` : `${s.r}`).join(', ')}\n`;
-          }
-        });
-        copyTextToClipboard(txt, '已複製訓練紀錄文字！');
+        if (!w) return showToast('未有訓練紀錄', 'bg-amberWarn');
+        const txt = `VolleyPower ${w.date} Day ${w.day}\n` + w.exercises.map(ex => `- ${ex.name}: ${ex.skipped ? `[跳過] ${ex.reason || ''}` : ex.sets.map(s => s.w > 0 ? `${s.w}kg×${s.r}` : `${s.r}`).join(', ')}`).join('\n');
+        copyTextToClipboard(txt, '已複製文字');
       } else if (action === 'copy-latest-jump') {
         const j = state.jumps[0];
-        if (!j) return showToast('未有可複製嘅摸高紀錄', 'bg-amberWarn');
-        const txt = `VolleyPower 摸高紀錄 (${j.date})\n• Standing Reach: ${j.reach} cm\n• SJ: ${j.sj} cm (淨跳 ${(j.sj - j.reach).toFixed(1)} cm)\n• CMJ: ${j.cmj} cm (淨跳 ${(j.cmj - j.reach).toFixed(1)} cm)\n• Approach: ${j.approach} cm (淨跳 ${(j.approach - j.reach).toFixed(1)} cm)`;
-        copyTextToClipboard(txt, '已複製最新摸高紀錄！');
+        if (!j) return showToast('未有摸高紀錄', 'bg-amberWarn');
+        copyTextToClipboard(`摸高 (${j.date}) Reach ${j.reach} / SJ ${j.sj} / CMJ ${j.cmj} / 助跑 ${j.approach}`, '已複製摸高');
       } else if (action === 'save-gas-url') {
         const val = (document.getElementById('gas-url-input').value || '').trim();
         localStorage.setItem(GAS_URL_KEY, val);
-        renderSyncStatus();
-        showToast(val ? '已儲存 Apps Script 網址' : '已清空網址', 'bg-skyAccent');
+        renderSyncStatus(); showToast(val ? '已儲存網址' : '已清空', 'bg-skyAccent');
       } else if (action === 'clear-gas-url') {
         localStorage.removeItem(GAS_URL_KEY);
         document.getElementById('gas-url-input').value = '';
-        renderSyncStatus();
-        showToast('已清除雲端網址', 'bg-amberWarn');
+        renderSyncStatus(); showToast('已清除網址', 'bg-amberWarn');
       } else if (action === 'toggle-autopush') {
         syncMeta.autoPush = !syncMeta.autoPush;
-        saveSyncMeta();
-        renderSyncStatus();
-        showToast(syncMeta.autoPush ? '已開啟自動上傳' : '已關閉自動上傳', 'bg-limePulse');
-      } else if (action === 'push-sheet') {
-        pushToSheet(false);
-      } else if (action === 'pull-sheet') {
-        pullFromSheet();
-      } else if (action === 'toggle-backup') {
+        saveSyncMeta(); renderSyncStatus();
+      } else if (action === 'push-sheet') pushToSheet(false);
+      else if (action === 'pull-sheet') pullFromSheet();
+      else if (action === 'toggle-backup') {
         document.getElementById('backup-panel').classList.toggle('hidden');
         document.getElementById('backup-chevron').classList.toggle('rotate-180');
+      } else if (action === 'toggle-paste-json') {
+        const panel = document.getElementById('paste-json-panel');
+        const label = document.getElementById('paste-json-chevron');
+        const hidden = panel.classList.toggle('hidden');
+        if (label) label.textContent = hidden ? '展開' : '收合';
       } else if (action === 'export-json') {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `VolleyPower_Backup_${getTodayDDMMYYYY()}.json`;
+        a.download = `VolleyPower_${getTodayDDMMYYYY()}.json`;
         a.click();
         URL.revokeObjectURL(a.href);
-        showToast('已下載 JSON 備份檔', 'bg-skyAccent');
-      } else if (action === 'copy-json') {
-        copyTextToClipboard(JSON.stringify(state), '已複製完整 JSON 備份！');
-      } else if (action === 'restore-pasted-json') {
+        showToast('已下載 JSON', 'bg-skyAccent');
+      } else if (action === 'copy-json') copyTextToClipboard(JSON.stringify(state), '已複製 JSON');
+      else if (action === 'restore-pasted-json') {
         try {
           const parsed = JSON.parse(document.getElementById('paste-json-input').value);
-          if (parsed && Array.isArray(parsed.workouts)) {
-            state = parsed;
-            saveState();
-            renderAll();
-            showToast('還原成功！', 'bg-limePulse');
-          } else {
-            showToast('JSON 格式不正確', 'bg-amberWarn');
-          }
-        } catch (err) {
-          showToast('解析 JSON 失敗', 'bg-roseAlert');
-        }
-      } else if (action === 'close-confirm') {
-        closeConfirmModal();
-      } else if (action === 'exec-confirm') {
-        const fn = pendingConfirmAction;
-        closeConfirmModal();
-        if (typeof fn === 'function') fn();
-      } else if (action === 'prompt-clear-all') {
-        openConfirmModal(
-          '一鍵清除所有資料？',
-          '呢個動作會清空所有訓練紀錄、摸高紀錄同暫存輸入（唔會自動載入示範資料）。雲端設定會保留。',
-          '確認清空',
-          () => {
-            state = {
-              currentDay: 'A',
-              warmupDone: { A: [false, false, false, false, false], B: [false, false, false, false, false] },
-              activeSets: {},
-              activeMeta: {},
-              workouts: [],
-              jumps: []
-            };
-            editingJumpId = null;
-            saveState();
-            renderAll();
-            showToast('已清除所有資料，可以重新開始紀錄！', 'bg-roseAlert');
-          }
-        );
-      } else if (action === 'reset-demo') {
-        state = createInitialData();
-        saveState();
-        renderAll();
-        showToast('已重設為示範資料', 'bg-amberWarn');
+          if (!isValidPayload(parsed)) return showToast('格式不正確', 'bg-amberWarn');
+          state = parsed; saveState(); renderAll(); showToast('已還原');
+        } catch (e) { showToast('解析失敗', 'bg-roseAlert'); }
+      } else if (action === 'close-confirm') closeConfirmModal();
+      else if (action === 'exec-confirm') { const fn = pendingConfirmAction; closeConfirmModal(); if (typeof fn === 'function') fn(); }
+      else if (action === 'prompt-clear-all') {
+        openConfirmModal('一鍵清除所有資料？', '會清空訓練與摸高紀錄，保留雲端網址。', '確認清空', () => {
+          state = { currentDay: 'A', warmupDone: { A: [false,false,false,false,false], B: [false,false,false,false,false] }, activeSets: {}, activeMeta: {}, knee24h: { level: '', note: '' }, workouts: [], jumps: [] };
+          editingJumpId = null; saveState(); renderAll(); showToast('已清空', 'bg-roseAlert');
+        });
+      } else if (action === 'prompt-reset-demo') {
+        openConfirmModal('重設為示範資料？', '會覆蓋目前本機紀錄。', '確認重設', () => {
+          state = createInitialData(); saveState(); renderAll(); showToast('已重設', 'bg-amberWarn');
+        });
       }
     });
 
     document.addEventListener('input', (e) => {
-      const target = e.target;
-      if (target.dataset && target.dataset.input === 'skip-reason') {
-        const exId = target.dataset.ex;
-        const d = state.currentDay;
-        if (!state.activeMeta) state.activeMeta = {};
-        if (!state.activeMeta[d]) state.activeMeta[d] = {};
-        if (!state.activeMeta[d][exId]) state.activeMeta[d][exId] = { skipped: true, reason: '' };
-        state.activeMeta[d][exId].reason = target.value;
+      if (e.target.dataset && e.target.dataset.input === 'skip-reason') {
+        state.activeMeta[state.currentDay][e.target.dataset.ex].reason = e.target.value;
+        saveState();
+      } else if (e.target.dataset && e.target.dataset.input === 'knee-24h-note') {
+        state.knee24h = { ...(state.knee24h || { level: '' }), note: e.target.value };
         saveState();
       }
     });
 
     document.addEventListener('change', (e) => {
-      const target = e.target;
-      if (target.dataset && target.dataset.input === 'set-val') {
-        const { ex, sidx, field } = target.dataset;
-        const d = state.currentDay;
-        state.activeSets[d][ex][Number(sidx)][field] = target.value === '' ? '' : Number(target.value);
+      const t = e.target;
+      if (t.dataset && t.dataset.input === 'set-val') {
+        const { ex, sidx, field } = t.dataset;
+        state.activeSets[state.currentDay][ex][Number(sidx)][field] = t.value === '' ? '' : Number(t.value);
         saveState();
-      } else if (target.id === 'import-json-file') {
-        const file = target.files && target.files[0];
-        if (!file) return;
+      } else if (t.id === 'import-json-file' && t.files && t.files[0]) {
         const reader = new FileReader();
         reader.onload = ev => {
           try {
             const parsed = JSON.parse(ev.target.result);
-            if (parsed && Array.isArray(parsed.workouts)) {
-              state = parsed;
-              saveState();
-              renderAll();
-              showToast('檔案還原成功！', 'bg-limePulse');
-            } else {
-              showToast('檔案格式不正確', 'bg-amberWarn');
-            }
-          } catch (err) {
-            showToast('讀取檔案失敗', 'bg-roseAlert');
-          }
+            if (!isValidPayload(parsed)) return showToast('檔案格式不正確', 'bg-amberWarn');
+            state = parsed; saveState(); renderAll(); showToast('已還原');
+          } catch (err) { showToast('讀取失敗', 'bg-roseAlert'); }
         };
-        reader.readAsText(file);
-        target.value = '';
+        reader.readAsText(t.files[0]);
+        t.value = '';
       }
     });
 
@@ -1422,18 +1115,11 @@
       document.getElementById('jump-form').classList.add('hidden');
       document.getElementById('jump-form-chevron').classList.remove('rotate-180');
       renderJumpTab();
-      showToast('已更新摸高紀錄！', 'bg-limePulse');
+      showToast('已儲存摸高');
       maybeAutoPush();
     });
 
-    // Boot
-    function renderAll() {
-      renderWorkoutTab();
-      renderJumpTab();
-      renderHistoryTab();
-      renderSettingsTab();
-    }
-
+    function renderAll() { renderWorkoutTab(); renderJumpTab(); renderHistoryTab(); renderSettingsTab(); }
     renderAll();
   </script>
 </body>
